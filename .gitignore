@@ -5,3 +5,6 @@ dist/
 .DS_Store
 .dev-server.pid
 assets_temp/
+
+# credentials written by setup-node or a local npm login
+.npmrc

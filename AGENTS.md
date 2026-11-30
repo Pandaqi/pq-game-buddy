@@ -47,7 +47,7 @@ Bump `version` in `package.json` in the same commit as the work, then run `bun r
 - **minor:** a tool, template, language, screen, file format or setting;
 - **major:** a break in the template format, a saved session's shape or a route.
 
-`.github/workflows/release.yml` runs `bun run check` on every push to `main` that changes something other than prose, then cuts a GitHub Release if the version is new. A change without a bump is not released. npm and pandaqi.com are the owner's steps; see [docs/RELEASING.md](docs/RELEASING.md).
+`.github/workflows/release.yml` runs `bun run check` on every push to `main` that changes something other than prose, then cuts a GitHub Release and publishes npm if the version is new. A change without a bump is not released. pandaqi.com is the owner's step; see [docs/RELEASING.md](docs/RELEASING.md).
 
 ## Non-negotiables
 
