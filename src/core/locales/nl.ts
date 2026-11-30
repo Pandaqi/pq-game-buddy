@@ -10,6 +10,8 @@ const nl: Dict = {
   'app.unmute': 'Geluid aan',
   'app.settings': 'Instellingen',
   'app.close-settings': 'Instellingen sluiten',
+  'app.show-header': 'Toon de balk bovenaan',
+  'app.hide-header': 'Verberg de balk bovenaan',
   'app.language': 'Taal',
   'app.dismiss': 'Sluiten',
   'app.close': 'Sluiten',
@@ -44,7 +46,7 @@ const nl: Dict = {
 
   'home.title-1': 'Spelavond,',
   'home.title-2': 'geregeld.',
-  'home.kicker': 'Lokaal, gratis, zonder poespas.',
+  'home.kicker': 'Offline. Bewaard op dit apparaat.',
   'home.lede': 'Timers, dobbelstenen, scorebriefjes en templates voor de spellen die je hebt.',
   'home.continue': 'Ga verder waar je stopte',
   'home.tools': 'Gereedschap',
@@ -475,6 +477,12 @@ const nl: Dict = {
   'editor.mode-tool': 'Gereedschapsbestand',
   'editor.install': 'Dit gereedschap installeren',
   'home.yours': 'Van jou',
+
+  // Data that arrives on demand; the home tile says so.
+  "home.extra-data": "Extra gegevens",
+  "home.needs-online": "Internet nodig",
+  "selftest.data": "Woordenlijsten geladen: {count}",
+  "selftest.data-note": "(aangegeven gegevens, geen fout)",
 };
 
 export default nl;

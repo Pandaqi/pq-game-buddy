@@ -10,6 +10,8 @@ const vi: Dict = {
   'app.unmute': 'Bật âm thanh',
   'app.settings': 'Cài đặt',
   'app.close-settings': 'Đóng cài đặt',
+  'app.show-header': 'Hiện thanh trên',
+  'app.hide-header': 'Ẩn thanh trên',
   'app.language': 'Ngôn ngữ',
   'app.dismiss': 'Bỏ qua',
   'app.close': 'Đóng',
@@ -42,7 +44,7 @@ const vi: Dict = {
   'nav.more': 'Thêm',
   'home.title-1': 'Đêm chơi game,',
   'home.title-2': 'gọn gàng.',
-  'home.kicker': 'Cục bộ, miễn phí, gọn gàng.',
+  'home.kicker': 'Ngoại tuyến. Lưu trên thiết bị này.',
   'home.lede': 'Đồng hồ, xúc xắc, bảng điểm và mẫu cho những trò bạn đang có.',
   'home.continue': 'Chơi tiếp chỗ đã dừng',
   'home.tools': 'Công cụ',
@@ -438,6 +440,12 @@ const vi: Dict = {
   'editor.mode-tool': 'Tệp công cụ',
   'editor.install': 'Cài công cụ này',
   'home.yours': 'Của bạn',
+
+  // Data that arrives on demand; the home tile says so.
+  "home.extra-data": "Dữ liệu thêm",
+  "home.needs-online": "Cần internet",
+  "selftest.data": "Từ điển đã tải: {count}",
+  "selftest.data-note": "(dữ liệu đã khai báo, không phải lỗi)",
 };
 
 export default vi;

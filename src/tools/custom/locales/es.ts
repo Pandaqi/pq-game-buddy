@@ -15,7 +15,7 @@ const es = {
   'build-title': 'Construir la hoja',
   'row-col': 'Fila {row}, columna {column}',
   'formula-bad':
-    'Esa fórmula no se puede leer. Usa nombres de contadores, números, + − * / y min/max/round.',
+    'Esa fórmula no se puede leer. Usa nombres de contadores, números, + − * / y min/max/round/abs.',
   'no-formula': 'Aún sin fórmula. Abre el constructor para añadir una.',
   'add-field': 'Añadir un campo',
   'label-placeholder': 'etiqueta',

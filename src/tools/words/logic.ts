@@ -1,11 +1,32 @@
 /** Offline word tools: validity, filters, anagram and rack solvers, letters, Codenames. */
 
 import type { Rng } from '../../core/rng';
-import type { WordLang } from '../../data/words/packs';
+import type { WordEntry, WordLang } from '../../data/words/packs';
 
 export type WordMode = 'check' | 'filters' | 'anagram' | 'rack' | 'letters' | 'codenames';
 
 export const WORD_MODES: WordMode[] = ['check', 'filters', 'anagram', 'rack', 'letters', 'codenames'];
+
+/** The three levels the picker offers, cumulative: easy is core+easy, hard is everything. */
+export type WordLevel = 'easy' | 'medium' | 'hard';
+
+export const WORD_LEVELS: WordLevel[] = ['easy', 'medium', 'hard'];
+
+export function tierLimit(level: WordLevel): number {
+  return level === 'easy' ? 1 : level === 'medium' ? 2 : 4;
+}
+
+/** The words a game may draw from: this theme only, up to this difficulty. */
+export function selectWords(entries: WordEntry[], theme: string, level: WordLevel): string[] {
+  const max = tierLimit(level);
+  const out: string[] = [];
+  for (const entry of entries) {
+    if (entry.tier > max) continue;
+    if (theme && entry.theme !== theme) continue;
+    out.push(entry.word);
+  }
+  return out;
+}
 
 export interface WordFilters {
   min: number;
@@ -191,7 +212,8 @@ export interface CodenamesBoard {
 
 /** 25 words with a 9 / 8 / 7 / 1 key, shuffled together. */
 export function codenamesBoard(rng: Rng, words: string[], reveal = false): CodenamesBoard {
-  const pool = rng.shuffle(words.filter((word) => word.length > 2)).slice(0, 25);
+  // A two-character CJK word is a word, and so is one hanzi; only empty rows go.
+  const pool = rng.shuffle(words.filter((word) => word.trim().length > 0)).slice(0, 25);
   while (pool.length < 25) pool.push(`word ${pool.length + 1}`);
   const key: CodenamesKey[] = [
     ...Array.from({ length: 9 }, () => 'red' as CodenamesKey),

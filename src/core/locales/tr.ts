@@ -10,6 +10,8 @@ const tr: Dict = {
   'app.unmute': 'Sesleri aç',
   'app.settings': 'Ayarlar',
   'app.close-settings': 'Ayarları kapat',
+  'app.show-header': 'Üst çubuğu göster',
+  'app.hide-header': 'Üst çubuğu gizle',
   'app.language': 'Dil',
   'app.dismiss': 'Yoksay',
   'app.close': 'Kapat',
@@ -42,7 +44,7 @@ const tr: Dict = {
   'nav.more': 'Daha fazla',
   'home.title-1': 'Oyun gecesi,',
   'home.title-2': 'hazır.',
-  'home.kicker': 'Yerel, ücretsiz, lafı uzatmadan.',
+  'home.kicker': 'Çevrimdışı. Bu cihazda kayıtlı.',
   'home.lede': 'Sahip olduğun oyunlar için zamanlayıcılar, zarlar, puan kâğıtları ve şablonlar.',
   'home.continue': 'Kaldığın yerden devam et',
   'home.tools': 'Araçlar',
@@ -438,6 +440,12 @@ const tr: Dict = {
   'editor.mode-tool': 'Araç dosyası',
   'editor.install': 'Bu aracı kur',
   'home.yours': 'Seninkiler',
+
+  // Data that arrives on demand; the home tile says so.
+  "home.extra-data": "Ek veri",
+  "home.needs-online": "İnternet gerekir",
+  "selftest.data": "Yüklenen sözlükler: {count}",
+  "selftest.data-note": "(bildirilen veri, hata değil)",
 };
 
 export default tr;

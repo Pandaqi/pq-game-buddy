@@ -13,7 +13,7 @@ format: 1
 
 [setup]
 - Shuffle the hexes, ring the board with sea and place the desert
-- Shuffle the number tokens onto the hexes in order
+- Lay the number tokens in order, spiralling around the desert
 - Place one settlement and road per player in turn, then a second pair in reverse
 - Take the starting resources from the second settlement
 

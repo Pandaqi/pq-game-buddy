@@ -14,7 +14,7 @@ const ja = {
   build: 'シートを作る',
   'build-title': 'シートを作る',
   'row-col': '{row}行{column}列',
-  'formula-bad': 'この式は読めません。カウンター名、数、+ − * /、min/max/roundを使ってください。',
+  'formula-bad': 'この式は読めません。カウンター名、数、+ − * /、min/max/round/absを使ってください。',
   'no-formula': 'まだ式がありません。作るところを開いて足してください。',
   'add-field': '項目を足す',
   'label-placeholder': 'ラベル',

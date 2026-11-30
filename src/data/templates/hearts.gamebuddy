@@ -12,7 +12,7 @@ license: CC-BY-SA-4.0
 format: 1
 
 [setup]
-- Deal the whole deck evenly
+- Deal the deck evenly; at three, five or six players, remove low cards until it divides
 - Agree whether to pass cards before each round
 - The player with the two of clubs leads first
 - Write every player on the scorepad

@@ -14,7 +14,7 @@ const pt = {
   'build': 'Montar a folha',
   'build-title': 'Montar a folha',
   'row-col': 'Linha {row}, coluna {column}',
-  'formula-bad': 'Essa fórmula não pode ser lida. Use nomes de contadores, números, + − * / e min/max/round.',
+  'formula-bad': 'Essa fórmula não pode ser lida. Use nomes de contadores, números, + − * / e min/max/round/abs.',
   'no-formula': 'Ainda sem fórmula. Abra o construtor para adicionar uma.',
   'add-field': 'Adicionar um campo',
   'label-placeholder': 'rótulo',

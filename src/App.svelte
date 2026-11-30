@@ -5,7 +5,7 @@
   import { availableLanguages, language, t } from './core/i18n.svelte';
   import { manifest } from './core/manifest.generated';
   import { rememberImport } from './core/recent-imports';
-  import { navigate, parseRoute, routeTo } from './core/router';
+  import { navigate, normalizeUrl, parseRoute, routeTo } from './core/router';
   import { parseSessionFile, seatNames } from './core/session';
   import { store } from './core/session-store.svelte';
   import { settings } from './core/settings.svelte';
@@ -13,12 +13,13 @@
   import { storagePersistent } from './core/storage';
   import { allDiagnostics, parseTemplate, resolveTemplate, type Diagnostic, type ResolvedTool, type TemplateVariant } from './core/template/parse';
   import { assetName, isImageFile, isScriptFile, isSessionFile, isTemplateFile, isThemeFile, isToolFile, rememberAsset } from './core/template/assets';
-  import { applyVariant, toolsForSession } from './core/template/session-tools';
+  import { applyVariant, rulesFirst, toolsForSession } from './core/template/session-tools';
   import { decodeTemplateLink } from './core/template/share-link';
   import { defaultsFor } from './core/template/schema';
   import { installToolFile, parseToolFile, toolFileDefinition, toolSchema } from './core/tool-file';
   import { parseTheme } from './core/theme';
   import LazyView, { lazyView } from './core/ui/LazyView.svelte';
+  import SeatNames from './core/ui/SeatNames.svelte';
   import { BRAND_MARK } from './core/ui/brand-mark';
   import { mark } from './core/ui/icons';
   import { rememberTool } from './core/ui/tool-shelf';
@@ -70,10 +71,20 @@
     scrollToStart();
   });
 
+  // A tool takes the whole screen, so the shell folds away above it and a small
+  // peek at the top brings it back. Any other screen opens it again.
+  let chromeOpen = $state(route.name !== 'session');
+  let chromeScreen = '';
+  $effect(() => {
+    if (route.name === chromeScreen) return;
+    chromeScreen = route.name;
+    chromeOpen = route.name !== 'session';
+  });
+
   type Flow = 'none' | 'paste' | 'start';
   let flow = $state<Flow>('none');
   let pasteText = $state('');
-  let seatCount = $state(2);
+  let seatDraft = $state<string[]>([]);
   let handledImport = $state('');
   let handledTemplate = $state('');
   let handledToolFile = $state('');
@@ -133,7 +144,9 @@
   // build (which has an empty hash). The hash wins, so a template page can still navigate,
   // and the id stays in the URL, so refreshing reopens the same template.
   $effect(() => {
-    const id = route.name === 'template' && route.id ? route.id : bootTemplate;
+    // A page's own marker only opens its chooser on the home screen. A hash the
+    // visitor arrived with or navigated to names the screen that wins.
+    const id = route.name === 'template' ? route.id : route.name === 'home' ? bootTemplate : '';
     if (!id || id === handledTemplate) return;
     handledTemplate = id;
     startTemplate(id);
@@ -163,13 +176,23 @@
   });
 
   onMount(() => {
+    // A page in the site build is one way into the app, and its address names that
+    // page's folder. One rewrite, at boot, moves the document to the root with the
+    // screen as the hash; after that every hash link keeps it there, so no later route,
+    // reload or copied link drags the page's path (and its boot marker) along. A hash
+    // the visitor arrived with wins, so reloading `#/play` stays on the session.
+    if (document.body.dataset.root) {
+      const hash = location.hash || (bootTemplate ? routeTo({ name: 'template', id: bootTemplate }) : '#/');
+      normalizeUrl(hash);
+    }
     const sync = (): void => {
       hash = location.hash || '#/';
     };
     sync();
     window.addEventListener('hashchange', sync);
-    // A page in the site build is that tool: no home screen to click through.
-    if (bootTool) void startTool(bootTool);
+    // A page in the site build is that tool: no home screen to click through, unless
+    // the address already names another screen.
+    if (bootTool && route.name === 'home') void startTool(bootTool);
     const unlock = (): void => audio.unlock();
     window.addEventListener('pointerdown', unlock, { once: true });
 
@@ -357,7 +380,13 @@
     };
     variantId = '';
     const range = parsed.template.game.players;
-    seatCount = range ? range.min : 2;
+    // The seats are named before the game starts, so the session never has to ask.
+    // A template that names its players hands them over as the first draft.
+    const count = parsed.template.players.length || range?.min || 2;
+    seatDraft = Array.from(
+      { length: Math.max(1, Math.min(20, count)) },
+      (_, index) => parsed.template.players[index] ?? '',
+    );
     flow = 'start';
     pasteText = '';
   }
@@ -380,11 +409,10 @@
   async function startPending(): Promise<void> {
     const target = pending;
     if (!target) return;
-    const names = target.players.length
-      ? target.players
-      : seatNames(Math.max(1, Math.min(20, seatCount)));
+    const names = seatDraft.length ? seatDraft.map((name) => name.trim()) : seatNames(2);
     const variant = target.variants.find((item) => item.id === variantId);
-    const tools = variant ? applyVariant(target.tools, variant) : target.tools;
+    // The rules come first: that is where a table starts, so it opens there.
+    const tools = rulesFirst(variant ? applyVariant(target.tools, variant) : target.tools);
     await store.start({
       gameName: target.gameName,
       players: names,
@@ -474,12 +502,23 @@
 <svelte:boundary>
   <a class="skip" href="#main">{t('app.skip')}</a>
 
+  {#if chromeOpen}
   <header class="top no-print">
     <a class="brand" href="#/" aria-label={t('app.name')}>
       <img class="brand-mark" src={BRAND_MARK} alt="" />
       <span class="brand-text">{t('app.name')}</span>
     </a>
     <div class="top-actions">
+      {#if route.name === 'session'}
+        <button
+          type="button"
+          class="icon chrome-fold"
+          onclick={() => (chromeOpen = false)}
+          aria-label={t('app.hide-header')}
+        >
+          <span aria-hidden="true">▴</span>
+        </button>
+      {/if}
       {#if availableLanguages().length > 1}
         <button
           type="button"
@@ -511,6 +550,16 @@
       >{@html mark('gear')}</a>
     </div>
   </header>
+  {:else}
+    <button
+      type="button"
+      class="chrome-peek no-print"
+      onclick={() => (chromeOpen = true)}
+      aria-label={t('app.show-header')}
+    >
+      <span aria-hidden="true">▾</span>
+    </button>
+  {/if}
 
   {#if !storagePersistent}
     <p class="banner no-print" role="status">
@@ -679,21 +728,15 @@
       <p class="dim">{t('seats.from-template', { names: pending.players.join(', ') })}</p>
     {:else if pending.range}
       <p class="dim">{t('seats.range', { min: pending.range.min, max: pending.range.max })}</p>
-      <label class="field">
-        <span>{t('seats.label')}</span>
-        <input
-          type="number"
-          min={pending.range.min}
-          max={pending.range.max}
-          bind:value={seatCount}
-        />
-      </label>
-    {:else}
-      <label class="field">
-        <span>{t('seats.label')}</span>
-        <input type="number" min="1" max="20" bind:value={seatCount} />
-      </label>
     {/if}
+
+    <SeatNames
+      names={seatDraft}
+      label={t('seats.label')}
+      min={pending.players.length || pending.range?.min || 1}
+      max={pending.players.length || pending.range?.max || 20}
+      onchange={(next) => (seatDraft = next)}
+    />
 
     {#if pending.variants.length}
       <div class="variants" role="group" aria-label={t('seats.variant')}>
@@ -782,11 +825,38 @@
   :global(:root[data-hide~='mute']) .chrome-mute {
     display: none;
   }
+  /* The only shell on a tool screen: a thin full-width strip whose chevron is
+     the way back to the header. Nothing else is drawn around it. */
+  .chrome-peek {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    min-height: 40px;
+    padding: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    color: var(--text-dim);
+    font-size: 1rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .chrome-peek:hover {
+    background: var(--surface-2);
+    color: var(--text);
+    transform: none;
+    box-shadow: none;
+  }
+  .chrome-fold span {
+    font-size: 1.1rem;
+    line-height: 1;
+  }
   .top {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: var(--space-3);
+    gap: var(--space-2) var(--space-3);
     padding: var(--space-3) var(--space-4);
     /* Solid paper: the header is sticky, so a transparent one lets a scrolled
        screen print through it. */
@@ -798,6 +868,7 @@
   .brand {
     display: inline-flex;
     align-items: center;
+    min-width: 0;
     min-height: 48px;
     gap: var(--space-2);
     font-family: var(--font-display);
@@ -820,16 +891,37 @@
   .brand-text {
     white-space: nowrap;
   }
-  /* Four chrome buttons plus the mark are wider than a 320 px phone, so the
-     wordmark folds away and the badge keeps the way home. */
-  @media (max-width: 26rem) {
+  /* The badge is the way home; the wordmark is the first thing to go. The fold
+     chevron adds another 48 px key on a session, and the text is the widest part
+     of the bar, so it leaves at a width where five keys plus the mark still fit. */
+  @media (max-width: 34rem) {
     .brand-text {
       display: none;
     }
   }
   .top-actions {
     display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    min-width: 0;
     gap: var(--space-1);
+    margin-left: auto;
+  }
+  /* At the narrowest phones, keep five keys and the mark on one line by taking
+     a few pixels from each target; below that, .top wraps instead of overflowing. */
+  @media (max-width: 24rem) {
+    .top {
+      gap: var(--space-2);
+      padding-inline: var(--space-2);
+    }
+    .top .icon {
+      min-width: 44px;
+      min-height: 44px;
+    }
+    .top .brand-mark {
+      width: 36px;
+      height: 36px;
+    }
   }
   .icon {
     display: inline-grid;

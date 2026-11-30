@@ -21,7 +21,7 @@ format: 1
 Scrabble-like word games played on one sheet of paper, with no tiles to lose.
 - Keebble: play a word on the grid using letters from your hand, following Scrabble placement
 - Vowels score 1, consonants 3, and a letter nobody else holds scores 5
-- Then call two letters; every other player takes one or draws a wall on an empty edge
+- Then call two letters and add both to your hand; every other player takes one or draws a wall on an empty edge
 - The hand limit is 7; once 10 edge cells hold letters, only play words; the game ends when someone runs out
 - Keebble: Domino uses dominoes printed with an ambigram font, so each tile reads as several letters (2-6, 40m)
 - Keebble: Knickknack runs the board and extras in a phone app and needs internet (2-5, 60m)

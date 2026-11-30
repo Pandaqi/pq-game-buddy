@@ -19,6 +19,10 @@ import {
 import Pick from './Pick.svelte';
 import meta from './meta';
 import preset from './preset';
+import en from './locales/en';
+
+// A tool's words travel with its chunk; the shell only knows its title.
+registerToolStrings('pick', en);
 
 function create(ctx: ToolContext, values: PresetValues = {}): PickInstance {
   const data = $state<PickState>({

@@ -62,6 +62,13 @@
   /** Seat names as this language says them: a generated seat is translated here. */
   const players = $derived(store.players());
 
+  /**
+   * A template session names its table in the start sheet, so the roster editor has
+   * done its job and folds away. A session whose seats are still the app's own
+   * ("Player 1") keeps it, because nobody has named them yet.
+   */
+  const canEditPlayers = $derived(!session?.templateText || players.some((player) => player.seat));
+
   /** The name to say now: a one-tool session is translated again from its id. */
   const sessionName = $derived(
     gameName(language(), session?.toolId, session?.gameName ?? t('game.fallback')),
@@ -94,9 +101,9 @@
     scrollToStart();
   });
 
-  // The seat strip is chrome, not content: open where a tool seats everyone,
-  // folded away everywhere else. The choice sticks per tool instance.
-  // An installed definition's own seats and accent win over the shared runtime's.
+  // The seat strip is chrome, not content, so it stays folded until it is asked
+  // for. The choice sticks per tool instance. An installed definition's own seats
+  // and accent win over the shared runtime's.
   function familyOf(item: { toolId: string; module: { family: string } }): string {
     return toolFileDefinition(item.toolId)?.family ?? item.module.family;
   }
@@ -108,8 +115,10 @@
     (entry ? toolFileDefinition(entry.toolId)?.seats : undefined) ?? entry?.module.seats ?? 'multi',
   );
   let seatPrefs = $state<Record<string, boolean>>({});
-  let toolsOpen = $state(false);
-  const seatsOpen = $derived(seatPrefs[entry?.id ?? ''] ?? seats === 'multi');
+  // The tool is the screen and the tabs are how you move between its tools, so they
+  // start open; the player list is reference you open when you need it.
+  let toolsOpen = $state(true);
+  const seatsOpen = $derived(seatPrefs[entry?.id ?? ''] ?? false);
   const seatCount = $derived(session?.players.length ?? 0);
   const seatSummary = $derived(
     seatCount === 1 ? t('session.players-one') : t('session.players-many', { count: seatCount }),
@@ -350,10 +359,10 @@
   </header>
 
   {#if entry && seats !== 'none'}
-    <div class="seats">
+    <div class="seats" class:open={seatsOpen}>
       <button
         type="button"
-        class="seats-toggle"
+        class="seats-toggle plain"
         aria-expanded={seatsOpen}
         aria-label={seatsOpen ? t('session.seats-hide') : t('session.seats-show')}
         onclick={toggleSeats}
@@ -372,7 +381,9 @@
           {#each players as player (player.id)}
             <PlayerChip name={player.name} initial={player.initial} color={player.color} active={player.active} onclick={() => store.setActivePlayer(player.id)} />
           {/each}
-          <button type="button" class="add-player" onclick={() => (playersOpen = true)} aria-label={t('session.edit-players')}>+</button>
+          {#if canEditPlayers}
+            <button type="button" class="add-player" onclick={() => (playersOpen = true)} aria-label={t('session.edit-players')}>+</button>
+          {/if}
         </div>
       {/if}
     </div>
@@ -591,6 +602,7 @@
     <a class="wide link" href="#/log">{t('menu.log')}</a>
     <a class="wide link" href="#/settings">{t('menu.settings')}</a>
     <button type="button" class="wide" onclick={() => { store.saveNow(); store.toast(t('toast.saved')); }}>{t('menu.save-now')}</button>
+    <button type="button" class="wide" onclick={() => { menuOpen = false; playersOpen = true; }}>{t('session.edit-players')}</button>
     <button type="button" class="wide" onclick={syncPlayers}>{t('menu.sync')}</button>
     <button type="button" class="wide primary" onclick={openFinish}>{t('menu.finish')}</button>
     <button type="button" class="wide danger" onclick={closeGame}>{t('menu.close')}</button>
@@ -599,15 +611,16 @@
 {/if}
 
 <style>
-  /* A strip, then the tool owns the screen. No box around the tool: the blocks
-     inside it are the only cards on screen. */
+  /* A strip, then the tool owns the screen, full-bleed: it gets the width there is
+     and the blocks inside it are the only cards. The shell's header folds away above
+     it (App), and the tabs are the only chrome left. */
   .session {
     display: flex;
     flex-direction: column;
     gap: var(--space-3);
-    padding: var(--space-2) var(--space-3) var(--space-7);
-    max-width: 56rem;
-    margin: 0 auto;
+    padding: var(--space-2) clamp(var(--space-2), 2vw, var(--space-5)) var(--space-7);
+    max-width: none;
+    margin: 0;
   }
   .head {
     display: flex;
@@ -653,6 +666,11 @@
     gap: var(--space-1);
     padding: 0 var(--space-2);
   }
+  /* Folded, the roster is one quiet line: no key, no box, just the faces and
+     the count. It gives the tool back the space the old 48px pill took. */
+  .seats:not(.open) {
+    margin-bottom: calc(-1 * var(--space-1));
+  }
   .seats-toggle,
   .tools-toggle {
     align-self: flex-start;
@@ -673,23 +691,42 @@
     transform: none;
     box-shadow: none;
   }
+  .seats-toggle {
+    min-height: 30px;
+    gap: var(--space-1);
+    padding: 0;
+    border-radius: 0;
+    background: transparent;
+    font-size: var(--text-xs);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .seats-toggle:hover {
+    background: transparent;
+    filter: none;
+  }
+  .seats-label {
+    line-height: 1;
+    white-space: nowrap;
+  }
   .seats-dots {
     display: inline-flex;
   }
   .mini {
     display: inline-grid;
     place-items: center;
-    width: 26px;
-    height: 26px;
+    width: 24px;
+    height: 24px;
     border-radius: var(--radius-round);
     background: var(--player);
     color: var(--seat-ink, var(--on-seat));
     font-family: var(--font-display);
-    font-size: 0.7rem;
+    font-size: 0.65rem;
     font-weight: 800;
   }
   .mini + .mini {
-    margin-left: -7px;
+    margin-left: -6px;
   }
   .chev {
     font-size: 0.9em;
@@ -778,7 +815,7 @@
   .panel {
     background: transparent;
     box-shadow: none;
-    padding: 0 var(--space-1);
+    padding: 0;
     overflow: visible;
     animation: bloom var(--motion-bounce) var(--ease-bounce);
   }

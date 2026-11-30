@@ -14,7 +14,7 @@ format: 1
 [setup]
 - Shuffle the deck and deal the right number of cards per player
 - Agree on who starts the first pass
-- Keep the pudding cards visible; they score at the end
+- Puddings score at the end, so keep them until then
 
 [rules]
 Pick one card, pass the rest, repeat. Three rounds in total.

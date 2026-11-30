@@ -61,6 +61,19 @@ const pt = {
   'note-matches': '{count} palavras correspondem',
   'note-anagrams': '{count} anagramas',
   'note-rack': '{count} palavras do rack',
+
+  // Data that arrives on demand; the home tile says so.
+  "theme": "Tema",
+  "all-themes": "Todos os temas",
+  "level": "Dificuldade",
+  "level-easy": "Fácil",
+  "level-medium": "Média",
+  "level-hard": "Difícil",
+  "loading": "A carregar {pack}…",
+  "offline-list": "O dicionário completo não está carregado; esta é a lista curta. A versão online carrega todas as palavras quando estás ligado.",
+  "lazy-note": "O dicionário completo carrega quando estás online. Uma lista curta funciona offline.",
+  "undo-theme": "tema de palavras",
+  "undo-level": "dificuldade",
 };
 
 export default pt;

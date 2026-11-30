@@ -9,6 +9,8 @@ const meta: ToolMeta = {
   seats: 'none',
   icon: ICON,
   tags: ['reference', 'words', 'solver'],
+  // The big dictionary is fetched; the short core list answers offline.
+  data: 'lazy',
 };
 
 export default meta;

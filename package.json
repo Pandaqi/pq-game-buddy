@@ -1,16 +1,49 @@
 {
-  "name": "pq-game-buddy",
-  "version": "0.3.0",
-  "private": true,
+  "name": "@pandaqi/pq-game-buddy",
+  "version": "1.0.0",
   "type": "module",
-  "description": "Offline toolkit for game night: timers, dice, scorepads, secret roles and templates.",
+  "description": "Offline tools for game night: timers, dice, scorepads, roles and 86 game templates.",
+  "license": "MIT",
+  "author": "Tiamo (Pandaqi) — https://pandaqi.com/",
+  "homepage": "https://pandaqi.com/game-buddy/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Pandaqi/pq-game-buddy.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Pandaqi/pq-game-buddy/issues"
+  },
+  "keywords": [
+    "game-night",
+    "board-games",
+    "tabletop",
+    "timer",
+    "dice",
+    "scorepad",
+    "offline",
+    "pwa"
+  ],
+  "bin": {
+    "pq-game-buddy": "./bin/pq-game-buddy.js"
+  },
+  "files": [
+    "bin",
+    "dist",
+    "docs/*.md",
+    "AGENTS.md",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
   "engines": {
-    "bun": ">=1.3"
+    "node": ">=18"
   },
   "scripts": {
     "dev": "bun ./scripts/dev.ts",
     "gen": "bun ./scripts/gen-manifest.ts",
     "fonts:cjk": "bun ./scripts/fonts-cjk.ts",
+    "dictionaries": "bun ./scripts/gen-dictionaries.ts",
     "build": "bun ./scripts/build.ts",
     "build:site": "bun ./scripts/build.ts --mode=site",
     "build:single": "bun ./scripts/build.ts --mode=single",
@@ -18,6 +51,8 @@
     "test": "bun test",
     "lint:templates": "bun ./scripts/lint-templates.ts",
     "size": "bun ./scripts/build.ts --size-only",
+    "audit:layout": "bun ./scripts/audit-layout.ts",
+    "prepack": "bun run build",
     "check": "bun run scripts/gen-manifest.ts --check && bun run typecheck && bun test && bun run lint:templates && bun run build"
   },
   "devDependencies": {

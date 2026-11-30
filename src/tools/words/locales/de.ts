@@ -64,6 +64,19 @@ const de = {
   'note-matches': '{count} Treffer',
   'note-anagrams': '{count} Anagramme',
   'note-rack': '{count} Wörter aus den Buchstaben',
+
+  // Data that arrives on demand; the home tile says so.
+  "theme": "Thema",
+  "all-themes": "Alle Themen",
+  "level": "Schwierigkeit",
+  "level-easy": "Leicht",
+  "level-medium": "Mittel",
+  "level-hard": "Schwer",
+  "loading": "{pack} wird geladen…",
+  "offline-list": "Das vollständige Wörterbuch ist nicht geladen; das ist die kurze Liste. Die Online-Version lädt alle Wörter, wenn du verbunden bist.",
+  "lazy-note": "Das vollständige Wörterbuch lädt online. Eine kurze Liste funktioniert offline.",
+  "undo-theme": "Wortthema",
+  "undo-level": "Schwierigkeit",
 };
 
 export default de;

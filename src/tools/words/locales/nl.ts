@@ -64,6 +64,19 @@ const nl = {
   'note-matches': '{count} woorden gevonden',
   'note-anagrams': '{count} anagrammen',
   'note-rack': '{count} woorden op je letters',
+
+  // Data that arrives on demand; the home tile says so.
+  "theme": "Thema",
+  "all-themes": "Alle thema's",
+  "level": "Moeilijkheid",
+  "level-easy": "Makkelijk",
+  "level-medium": "Gemiddeld",
+  "level-hard": "Moeilijk",
+  "loading": "{pack} laden…",
+  "offline-list": "De volledige woordenlijst is niet geladen; dit is de korte lijst. De online versie laadt alle woorden wanneer je verbonden bent.",
+  "lazy-note": "De volledige woordenlijst laadt wanneer je online bent. Een korte lijst werkt offline.",
+  "undo-theme": "woordthema",
+  "undo-level": "moeilijkheid",
 };
 
 export default nl;

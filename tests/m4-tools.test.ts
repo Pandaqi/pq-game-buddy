@@ -21,8 +21,9 @@ import {
   pickLetters,
   rackWords,
   scoreWord,
+  selectWords,
 } from '../src/tools/words/logic';
-import { parseWords } from '../src/data/words/packs';
+import { parseDictionary, parseWords } from '../src/data/words/packs';
 import { drawFrom, parseCustomPacks } from '../src/tools/prompts/logic';
 import { bestSegments, delta, parseSplits, sumOfBest, totalOf, type SplitsState } from '../src/tools/splits/logic';
 import { drawType, totalOf as bagTotal } from '../src/tools/bag/logic';
@@ -384,6 +385,42 @@ describe('words', () => {
     expect(board.key.filter((key) => key === 'blue')).toHaveLength(8);
     expect(board.key.filter((key) => key === 'neutral')).toHaveLength(7);
     expect(board.key.filter((key) => key === 'assassin')).toHaveLength(1);
+  });
+
+  test('the theme and difficulty filters keep only the allowed words', () => {
+    const entries = [
+      { word: 'cat', category: 'nouns/animals/pets', theme: 'nouns/animals', tier: 0 },
+      { word: 'dog', category: 'nouns/animals/pets', theme: 'nouns/animals', tier: 2 },
+      { word: 'quark', category: 'nouns/science/physics', theme: 'nouns/science', tier: 4 },
+    ];
+    expect(selectWords(entries, 'nouns/animals', 'easy')).toEqual(['cat']);
+    expect(selectWords(entries, 'nouns/animals', 'medium')).toEqual(['cat', 'dog']);
+    expect(selectWords(entries, '', 'hard')).toEqual(['cat', 'dog', 'quark']);
+    expect(selectWords(entries, 'nouns/space', 'hard')).toEqual([]);
+  });
+
+  test('a fetched dictionary keeps its themes and drops junk rows', () => {
+    const pack = parseDictionary('en', {
+      words: [
+        ['cat', 'nouns/animals/pets', 0],
+        ['dog', 'nouns/animals/pets', 2],
+        ['bad'],
+        null,
+      ],
+      themes: { 'nouns/animals': 'Animals' },
+      license: 'test',
+      source: 'test',
+    });
+    expect(pack?.words).toEqual(['cat', 'dog']);
+    expect(pack?.entries[1]).toEqual({
+      word: 'dog',
+      category: 'nouns/animals/pets',
+      theme: 'nouns/animals',
+      tier: 2,
+    });
+    expect(pack?.themes['nouns/animals']).toBe('Animals');
+    expect(pack?.live).toBe(true);
+    expect(parseDictionary('en', { words: [] })).toBeNull();
   });
 });
 

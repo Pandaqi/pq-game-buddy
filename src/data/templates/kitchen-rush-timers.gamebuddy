@@ -12,14 +12,14 @@ license: CC-BY-SA-4.0
 format: 1
 
 [setup]
-- Give every player an hourglass timer
+- Give every player their four hourglasses
 - Shuffle the order deck and deal the opening orders
 - Put the ingredients within reach of the whole table
 - Start the shift together
 
 [rules]
 A realtime cooperative kitchen. Your hourglass is your worker.
-- Flip your timer to take actions while it runs
+- Flip an hourglass to take an action while it runs
 - When it empties, you must stop and wait for someone to flip it again
 - Complete orders before the shift ends
 - Track coins and wasted ingredients in the counters tool

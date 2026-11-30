@@ -141,7 +141,7 @@ jobs:
           Each zip unpacks into a folder of its own. The app makes no network request at
           runtime; the single file is the surest way to play without internet.
 
-          What changed is in [CHANGELOG.md](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/blob/main/CHANGELOG.md).
+          Previous versions: [Releases](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/releases).
           EOF
           # The tag goes on only after every artifact exists, so a failed build can never
           # make the next run believe this version already shipped.

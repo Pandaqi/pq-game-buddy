@@ -44,6 +44,20 @@ export function toolsForSession(template: Template, resolved: ResolvedTool[]): R
 }
 
 /**
+ * The rulebook first: a table starts by reading the rules, so a template that
+ * carries one opens on it and lists it as the first tab. Everything else keeps
+ * the order the template wrote.
+ */
+export function rulesFirst(tools: ResolvedTool[]): ResolvedTool[] {
+  const index = tools.findIndex((tool) => tool.toolId === 'rules');
+  if (index <= 0) return tools;
+  const next = tools.slice();
+  const [rules] = next.splice(index, 1);
+  next.unshift(rules);
+  return next;
+}
+
+/**
  * Fold a chosen house-rule variant into the rules sheet. The variant is plain
  * text, so it never rewrites a tool's settings and stays safe in format 1.
  */

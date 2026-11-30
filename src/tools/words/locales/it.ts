@@ -61,6 +61,19 @@ const it = {
   'note-matches': '{count} parole corrispondono',
   'note-anagrams': '{count} anagrammi',
   'note-rack': '{count} parole dal rack',
+
+  // Data that arrives on demand; the home tile says so.
+  "theme": "Tema",
+  "all-themes": "Tutti i temi",
+  "level": "Difficoltà",
+  "level-easy": "Facile",
+  "level-medium": "Media",
+  "level-hard": "Difficile",
+  "loading": "Caricamento di {pack}…",
+  "offline-list": "Il dizionario completo non è caricato; questa è la lista breve. La versione online carica tutte le parole quando sei connesso.",
+  "lazy-note": "Il dizionario completo si carica online. Una lista breve funziona offline.",
+  "undo-theme": "tema delle parole",
+  "undo-level": "difficoltà",
 };
 
 export default it;

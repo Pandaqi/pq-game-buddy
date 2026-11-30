@@ -13,15 +13,15 @@ format: 1
 
 [setup]
 - Shuffle the three development decks and lay out four of each
-- Give every player a starting tile
+- Put the rules reference where everyone can see it
 - Sort the gem tokens by colour
-- Reveal five nobles
+- Reveal five nobles (four with four players)
 
 [rules]
 Collect gems, buy development cards and attract nobles.
 - A turn is one action: take gems, reserve a card or buy a card
 - Cards give permanent discounts and points
-- Nobles visit at fifteen points of card bonuses
+- A noble visits when you meet its bonus requirement; each is worth 3 points
 - First to fifteen points wins; the gem counters track the bank
 
 [tool score]

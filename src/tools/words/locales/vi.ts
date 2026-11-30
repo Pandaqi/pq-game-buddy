@@ -61,6 +61,19 @@ const vi = {
   'note-matches': '{count} từ khớp',
   'note-anagrams': '{count} đảo chữ',
   'note-rack': '{count} từ từ bộ chữ',
+
+  // Data that arrives on demand; the home tile says so.
+  "theme": "Chủ đề",
+  "all-themes": "Tất cả chủ đề",
+  "level": "Độ khó",
+  "level-easy": "Dễ",
+  "level-medium": "Trung bình",
+  "level-hard": "Khó",
+  "loading": "Đang tải {pack}…",
+  "offline-list": "Từ điển đầy đủ chưa được tải; đây là danh sách ngắn. Bản trực tuyến tải tất cả từ khi bạn kết nối.",
+  "lazy-note": "Từ điển đầy đủ tải khi trực tuyến. Danh sách ngắn vẫn chạy ngoại tuyến.",
+  "undo-theme": "chủ đề từ",
+  "undo-level": "độ khó",
 };
 
 export default vi;

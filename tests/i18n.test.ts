@@ -11,6 +11,7 @@ import { pathToFileURL } from 'node:url';
 import english from '../src/core/locales/en';
 import { manifest } from '../src/core/manifest.generated';
 import { setLanguage, startLanguage, t } from '../src/core/i18n.svelte';
+import { loadTool } from '../src/core/tools.generated';
 import LangView from './fixtures/lang-view.svelte';
 import { svelteClient } from './helpers/svelte-client';
 
@@ -129,6 +130,22 @@ describe('localization', () => {
       expect(tools[`${meta.id}.title`]).toBeString();
       expect(tools[`${meta.id}.blurb`]).toBeString();
     }
+  });
+
+  test('every localized tool registers its English words with the shell', async () => {
+    // The dictionary on disk proves the words exist; the tool's own chunk has to hand
+    // them over at import time, because English has no aggregated tool-text chunk.
+    await startLanguage('en');
+    const missing: string[] = [];
+    for (const meta of manifest) {
+      if (!hasLocales(meta.id)) continue;
+      await loadTool(meta.id);
+      const dict = await dictionary(join(root, 'src', 'tools', meta.id, 'locales', 'en.ts'));
+      for (const [key, value] of Object.entries(dict)) {
+        if (t(`${meta.id}.${key}`) !== value) missing.push(`${meta.id}.${key}`);
+      }
+    }
+    expect(missing).toEqual([]);
   });
 
   test('every language file carries exactly the English keys', async () => {

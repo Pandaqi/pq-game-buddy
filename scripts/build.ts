@@ -182,7 +182,7 @@ function localeFilter(keep: string[]): BunPlugin {
   };
 }
 
-async function bundle(outdir: string, splitting: boolean): Promise<Output[]> {
+async function bundle(outdir: string, splitting: boolean, extraPlugins: BunPlugin[] = []): Promise<Output[]> {
   const result = await Bun.build({
     entrypoints: [join(root, 'src', 'main.ts')],
     outdir,
@@ -191,7 +191,11 @@ async function bundle(outdir: string, splitting: boolean): Promise<Output[]> {
       chunk: 'chunks/[name]-[hash].[ext]',
       asset: 'assets/[name]-[hash].[ext]',
     },
-    plugins: [...(requestedLangs ? [localeFilter(requestedLangs)] : []), svelteCompile()],
+    plugins: [
+      ...(requestedLangs ? [localeFilter(requestedLangs)] : []),
+      ...extraPlugins,
+      svelteCompile(),
+    ],
     // Bun's CSS bundler turns any url() asset under 128 KB into a base64 data URL,
     // which is a hard-coded threshold (oven-sh/bun#24599). The faces are files on
     // purpose, so they are external: the CSS keeps the relative path the source
@@ -273,8 +277,48 @@ if (!scriptTag.test(shell)) {
 /** One file, nothing else: double-click it, copy it around, attach it to a chat. */
 function embedded(js: string, css: string): string {
   return shell
-    .replace(scriptTag, `<script type="module">${js.replace(/<\/script/gi, '<\\/script')}</script>`)
+    // The copy has no sibling dictionaries, so the Words tool goes straight to
+    // its core list instead of asking for a file that cannot be there.
+    .replace('<body>', '<body data-offline="1">')
+    // A function replacement, not a string: the bundle contains `$`` and `$&`
+    // sequences (a regex ends in `$`), which a string replacement would expand
+    // into the HTML before the match.
+    .replace(
+      scriptTag,
+      () => `<script type="module">${js.replace(/<\/script/gi, '<\\/script')}</script>`,
+    )
     .replace('</head>', `  <style>${css}</style>\n  </head>`);
+}
+
+/**
+ * A tool tagged `online` cannot work in a single file at all, so the embedded
+ * builds leave it out of both the manifest and the loader map. Words is `lazy`,
+ * not `online`: it keeps its short core list and stays.
+ */
+function offlineToolsFilter(exclude: string[]): BunPlugin {
+  const ids = new Set(exclude);
+  const escape = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return {
+    name: 'pqgb-offline-tools',
+    setup(build) {
+      const rewrite = async (path: string): Promise<{ contents: string; loader: 'ts' }> => {
+        const source = await Bun.file(path).text();
+        if (!ids.size) return { contents: source, loader: 'ts' };
+        let contents = source
+          .split('\n')
+          .filter((line) => [...ids].every((id) => !line.includes(`../tools/${id}/`)))
+          .join('\n');
+        for (const id of ids) {
+          const name = `meta_${id.replace(/[^a-z0-9]/gi, '_')}`;
+          contents = contents.replace(new RegExp(`\\b${escape(name)}\\b,?\\s*`, 'g'), '');
+        }
+        contents = contents.replace(/\[\s*,/g, '[').replace(/,\s*\]/g, ']');
+        return { contents, loader: 'ts' };
+      };
+      build.onLoad({ filter: /core[\\/]manifest\.generated\.ts$/ }, (args) => rewrite(args.path));
+      build.onLoad({ filter: /core[\\/]tools\.generated\.ts$/ }, (args) => rewrite(args.path));
+    },
+  };
 }
 
 /** The types an embedded build may have to carry: a face the CSS names lives next to it. */
@@ -328,6 +372,20 @@ if (!toolCount) {
   process.exit(1);
 }
 
+/** Tools that cannot run offline: the single-file copies omit them entirely. */
+const onlineIds: string[] = [];
+for (const entry of readdirSync(join(root, 'src', 'tools'), { withFileTypes: true })) {
+  if (!entry.isDirectory()) continue;
+  const metaFile = join(root, 'src', 'tools', entry.name, 'meta.ts');
+  if (!existsSync(metaFile)) continue;
+  const module = (await import(pathToFileURL(metaFile).href)) as {
+    default?: { id?: string; data?: string };
+  };
+  if (module.default?.data === 'online') onlineIds.push(module.default.id ?? entry.name);
+}
+const offlineTools = onlineIds.length ? [offlineToolsFilter(onlineIds)] : [];
+const shippedTools = toolCount - onlineIds.length;
+
 rmSync(dist, { recursive: true, force: true });
 mkdirSync(dist, { recursive: true });
 
@@ -345,7 +403,7 @@ function copyFonts(): void {
 const scratch = join(dist, '.single');
 
 if (mode === 'single') {
-  const outputs = await bundle(scratch, false);
+  const outputs = await bundle(scratch, false, offlineTools);
   const js = entryOf(outputs);
   const css = cssOf(outputs);
   if (!js) {
@@ -360,13 +418,19 @@ if (mode === 'single') {
   console.log('');
   console.log(`dist/index.html                ${kb(rawSize(file)).padEnd(10)} ${kb(gzipSize(file))}  (one file, nothing else)`);
   console.log('');
-  console.log(`[build] ${toolCount} tools · mode single · dist ready`);
+  console.log(`[build] ${shippedTools} tools · mode single · dist ready`);
   process.exit(0);
 }
 
 // Hosted build: the shell, the chunks it shares with lazy screens, and one chunk per screen.
 copyPublic();
 copyFonts();
+/** The dictionaries are data files, not bundle input: only the hosted build serves them. */
+function copyDictionaries(): void {
+  const source = join(root, 'dictionaries');
+  if (existsSync(source)) cpSync(source, join(dist, 'dictionaries'), { recursive: true });
+}
+copyDictionaries();
 const hosted = await bundle(dist, true);
 const files = new Map<string, string>();
 for (const output of hosted) {
@@ -464,7 +528,7 @@ if (mode === 'site') {
 writeFileSync(join(dist, 'sitemap.xml'), sitemapXml(publicPages));
 console.log(`[build] sitemap.xml (${publicPages.length} urls)`);
 
-const single = await bundle(scratch, false);
+const single = await bundle(scratch, false, offlineTools);
 const singleJs = entryOf(single);
 const singleCss = inlineCssAssets(cssOf(single), [scratch, styleSourceDir]);
 rmSync(scratch, { recursive: true, force: true });

@@ -15,7 +15,7 @@ const fr = {
   'build-title': 'Construire la feuille',
   'row-col': 'Ligne {row}, colonne {column}',
   'formula-bad':
-    'Cette formule ne se lit pas. Utilise des noms de compteurs, des nombres, + − * / et min/max/round.',
+    'Cette formule ne se lit pas. Utilise des noms de compteurs, des nombres, + − * / et min/max/round/abs.',
   'no-formula': 'Pas encore de formule. Ouvre le constructeur pour en ajouter une.',
   'add-field': 'Ajouter un champ',
   'label-placeholder': 'libellé',

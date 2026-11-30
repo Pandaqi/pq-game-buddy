@@ -14,7 +14,7 @@ const id = {
   'build': 'Bangun lembar',
   'build-title': 'Bangun lembar',
   'row-col': 'Baris {row}, kolom {column}',
-  'formula-bad': 'Rumus itu tidak terbaca. Pakai nama penghitung, angka, + − * / dan min/max/round.',
+  'formula-bad': 'Rumus itu tidak terbaca. Pakai nama penghitung, angka, + − * / dan min/max/round/abs.',
   'no-formula': 'Belum ada rumus. Buka pembangun untuk menambahkannya.',
   'add-field': 'Tambah kolom',
   'label-placeholder': 'label',

@@ -23,10 +23,10 @@ Keep one secret suspect alive while the evidence piles around the others grow.
 - On your turn, play as many cards as you like under living suspects
 - A faceup card runs its action and moves the loupe forward; a facedown card moves it back
 - If you play nothing, discard your hand and move the loupe forward
-- When the loupe wraps around, review the largest evidence pile
+- Once everyone has had a turn, a loupe wrap reviews the largest evidence pile
 - Reveal that pile top to bottom; a murdered suspect is turned facedown, and a player whose secret suspect dies is out
 - Refill hands to 4 from the market, then refill the market
-- The last player left wins; the traitor variant lets one player win by outlasting everyone else
+- The last player left wins; the traitor variant adds a player who wins when everyone else is out, unless only one suspect remains
 - The rulebook has the full card actions and variants
 
 [tool lives]

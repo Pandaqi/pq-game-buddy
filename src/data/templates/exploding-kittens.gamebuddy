@@ -12,8 +12,9 @@ license: CC-BY-SA-4.0
 format: 1
 
 [setup]
-- Shuffle the deck and deal five cards each, hidden
-- Agree the number of defuse cards in play
+- Remove the Exploding Kittens and Defuses, then deal seven cards each
+- Give every player one Defuse; shuffle the rest back in
+- Shuffle in one fewer Exploding Kitten than there are players
 - The youngest player starts
 
 [rules]
@@ -27,7 +28,7 @@ deck: standard
 decks: 1
 jokers: 2
 players: 2
-deal: 5
+deal: 7
 hidden: yes
 
 [tool score]

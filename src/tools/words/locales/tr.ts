@@ -61,6 +61,19 @@ const tr = {
   'note-matches': '{count} kelime eşleşiyor',
   'note-anagrams': '{count} anagram',
   'note-rack': '{count} rack kelimesi',
+
+  // Data that arrives on demand; the home tile says so.
+  "theme": "Tema",
+  "all-themes": "Tüm temalar",
+  "level": "Zorluk",
+  "level-easy": "Kolay",
+  "level-medium": "Orta",
+  "level-hard": "Zor",
+  "loading": "{pack} yükleniyor…",
+  "offline-list": "Tam sözlük yüklenmedi; bu kısa liste. Çevrimiçi sürüm bağlandığında tüm kelimeleri yükler.",
+  "lazy-note": "Tam sözlük çevrimiçi yüklenir. Kısa bir liste çevrimdışı çalışır.",
+  "undo-theme": "kelime teması",
+  "undo-level": "zorluk",
 };
 
 export default tr;

@@ -14,7 +14,7 @@ const en = {
   build: 'Build the sheet',
   'build-title': 'Build the sheet',
   'row-col': 'Row {row}, column {column}',
-  'formula-bad': 'That formula cannot be read. Use counter names, numbers, + − * / and min/max/round.',
+  'formula-bad': 'That formula cannot be read. Use counter names, numbers, + − * / and min/max/round/abs.',
   'no-formula': 'No formula yet. Open the builder to add one.',
   'add-field': 'Add a field',
   'label-placeholder': 'label',

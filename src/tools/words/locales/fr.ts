@@ -64,6 +64,19 @@ const fr = {
   'note-matches': '{count} mots trouvés',
   'note-anagrams': '{count} anagrammes',
   'note-rack': '{count} mots avec tes lettres',
+
+  // Data that arrives on demand; the home tile says so.
+  "theme": "Thème",
+  "all-themes": "Tous les thèmes",
+  "level": "Difficulté",
+  "level-easy": "Facile",
+  "level-medium": "Moyen",
+  "level-hard": "Difficile",
+  "loading": "Chargement de {pack}…",
+  "offline-list": "Le dictionnaire complet n’est pas chargé ; voici la petite liste. La version en ligne charge tous les mots quand tu es connecté.",
+  "lazy-note": "Le dictionnaire complet se charge en ligne. Une petite liste fonctionne hors ligne.",
+  "undo-theme": "thème de mots",
+  "undo-level": "difficulté",
 };
 
 export default fr;

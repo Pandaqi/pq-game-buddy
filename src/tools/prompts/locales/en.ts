@@ -5,7 +5,7 @@ const en = {
   blurb: 'When the table goes quiet: prompts, ideas and design constraints.',
   cards: 'Cards',
   draw: 'Draw',
-  designer: 'Designer mode: one genre, two mechanics, one theme, one constraint',
+  designer: 'Designer mode: a genre, two mechanics, a theme and a constraint',
   reroll: 'Reroll',
   replace: 'Replace {item}',
   locked: 'Locked',

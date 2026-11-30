@@ -65,6 +65,7 @@ describe('tool contract', () => {
       expect(meta.icon).toContain('<svg');
       expect(meta.tags.length).toBeGreaterThan(0);
       for (const tag of meta.tags) expect(tag).toBe(tag.toLowerCase());
+      if (meta.data) expect(['bundled', 'lazy', 'online']).toContain(meta.data);
     }
   });
 

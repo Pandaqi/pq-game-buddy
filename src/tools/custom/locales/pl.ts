@@ -14,7 +14,7 @@ const pl = {
   build: 'Zbuduj kartę',
   'build-title': 'Zbuduj kartę',
   'row-col': 'Wiersz {row}, kolumna {column}',
-  'formula-bad': 'Tej formuły nie da się odczytać. Użyj nazw liczników, liczb, + − * / oraz min/max/round.',
+  'formula-bad': 'Tej formuły nie da się odczytać. Użyj nazw liczników, liczb, + − * / oraz min/max/round/abs.',
   'no-formula': 'Jeszcze bez formuły. Otwórz budowanie, żeby ją dodać.',
   'add-field': 'Dodaj pole',
   'label-placeholder': 'etykieta',

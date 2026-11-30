@@ -56,6 +56,7 @@
         icon: module.icon,
         mine: false,
         tags: module.tags,
+        data: module.data,
       }));
     const mine = installedToolDefinitions().map((definition) => ({
       id: definition.id,
@@ -68,6 +69,7 @@
         mark('gear'),
       mine: true,
       tags: definition.tags,
+      data: undefined,
     }));
     return [...built, ...mine];
   });
@@ -147,7 +149,14 @@
               <span class="mark" aria-hidden="true">{@html module.icon}</span>
               <span class="title">{module.title}</span>
               <span class="blurb">{module.blurb}</span>
-              {#if module.mine}<span class="mine">{t('home.yours')}</span>{/if}
+              {#if module.mine || module.data}
+                <span class="badges">
+                  {#if module.data === 'lazy' || module.data === 'online'}
+                    <span class="extra">{module.data === 'online' ? t('home.needs-online') : t('home.extra-data')}</span>
+                  {/if}
+                  {#if module.mine}<span class="mine">{t('home.yours')}</span>{/if}
+                </span>
+              {/if}
             </button>
           </li>
         {/each}
@@ -476,12 +485,25 @@
     font-size: var(--text-sm);
     line-height: 1.45;
   }
-  .mine {
+  .badges {
     margin-top: auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+  }
+  .mine {
     padding: 2px var(--space-2);
     border-radius: var(--radius-pill);
     background: var(--accent);
     color: var(--accent-text);
+    font-size: var(--text-xs);
+    font-weight: 700;
+  }
+  .extra {
+    padding: 2px var(--space-2);
+    border-radius: var(--radius-pill);
+    background: var(--accent-soft);
+    color: var(--accent-deep);
     font-size: var(--text-xs);
     font-weight: 700;
   }

@@ -1,6 +1,6 @@
 /** URL-fragment sharing: base64url, no network, no compression dependency. */
 
-import { routeTo } from '../router';
+import { appRootUrl, routeTo } from '../router';
 
 const MAX_FRAGMENT = 12000;
 
@@ -38,13 +38,11 @@ export function decodeTemplateLink(payload: string): string | null {
 /**
  * The app's own root, so a copied link points at the app instead of at the page it was
  * copied from: on `/game-buddy/score/` the pathname already names a page, and appending
- * a route to it would double it. A site page carries the answer the build already used
- * for its asset paths, as `data-root` (`../`, `../../`); everywhere else the current
- * directory is the root.
+ * a route to it would double it. `appRootUrl()` reads the `data-root` the build wrote
+ * for a site page; everywhere else the current directory is the root.
  */
 function appRoot(): string {
-  const declared = typeof document === 'undefined' ? '' : (document.body?.dataset.root ?? '');
-  return new URL(declared || './', location.href).href;
+  return appRootUrl() || new URL('./', location.href).href;
 }
 
 /** Full share URL for the current app, or a bare fragment outside a browser. */

@@ -14,7 +14,7 @@ const tr = {
   'build': 'Sayfayı kur',
   'build-title': 'Sayfayı kur',
   'row-col': 'Satır {row}, sütun {column}',
-  'formula-bad': 'Bu formül okunamıyor. Sayaç adları, sayılar, + − * / ve min/max/round kullan.',
+  'formula-bad': 'Bu formül okunamıyor. Sayaç adları, sayılar, + − * / ve min/max/round/abs kullan.',
   'no-formula': 'Henüz formül yok. Eklemek için kurucuyu aç.',
   'add-field': 'Alan ekle',
   'label-placeholder': 'etiket',

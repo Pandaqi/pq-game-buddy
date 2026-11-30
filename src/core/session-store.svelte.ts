@@ -297,8 +297,8 @@ class SessionStore {
         continue;
       }
       const entry = this.createEntry(module, spec.instanceId, spec.values, spec.toolId);
-      // A fresh session runs the tool's own start hook; a resume loads state instead.
-      entry.instance.start?.();
+      // A fresh session runs the tool's own on-start hook; a resume loads state instead.
+      entry.instance.onStart?.();
       this.entriesList.push(entry);
       session.instances.push({ id: entry.id, toolId: entry.toolId, state: entry.instance.state() });
     }

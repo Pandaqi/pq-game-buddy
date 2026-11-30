@@ -18,9 +18,9 @@ format: 1
 
 [rules]
 The storyteller says a sentence about a card, everyone else adds a card, then the table votes.
-- Score three points if your card is guessed
-- The storyteller scores if some but not all players guess their card
-- Everyone who votes for the storyteller's card scores too
+- Each correct guesser scores 3; the storyteller scores 3 if some, but not all, guessed
+- If everyone or no one guesses, the storyteller scores 0 and the others score 2
+- Every vote for another player's card is worth 1 to that player
 - First to 30 points wins
 
 [tool score]

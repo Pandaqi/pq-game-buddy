@@ -419,7 +419,7 @@ function create(ctx: ToolContext, values: PresetValues = {}): PluginInstance {
     data,
     blocks,
     state: () => JSON.parse(JSON.stringify(data)) as PluginState,
-    start() {
+    onStart() {
       for (const script of scripts) if (script.when === 'start') runScript(script.id);
     },
     load(state) {

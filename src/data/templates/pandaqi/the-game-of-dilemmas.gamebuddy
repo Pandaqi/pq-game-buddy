@@ -22,7 +22,7 @@ Build the most controversial dilemma, then collect the yes votes it earns.
 - Each round, everyone secretly combines one positive and one negative card
 - Reveal all dilemmas, then everyone places yes/no tokens facedown on every dilemma
 - The dilemma with the smallest difference between yes and no is the most controversial and wins the round
-- Its creator scores one point per yes token on it; ties go to the dilemma with more no tokens
+- Its creator scores one point per yes token on it; ties go to the dilemma with more no tokens, and any remaining tie wins together
 - Everyone draws a new positive and negative card
 - The game ends after 5 rounds; highest score wins
 - Neutral cards, supervotes and co-op dilemmas are optional upgrades in the rulebook

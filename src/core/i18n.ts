@@ -1,7 +1,8 @@
 /**
  * Language state and lookup, as plain TypeScript. Every language, English
- * included, is a chunk: no dictionary is compiled into the start-up and nothing
- * is ever fetched.
+ * included, is a chunk: no language data is compiled into the start-up and no
+ * language chunk is ever fetched. (A tool's own data file is its business; the
+ * Words dictionary is the one declared lazy fetch, see `core/registry`.)
  *
  * The parser, the theme reader and the CLI scripts use these words, and logic
  * never takes a rune, so this module holds no reactivity at all. The view layer

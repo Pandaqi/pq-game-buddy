@@ -345,7 +345,7 @@ describe('scripts', () => {
     const instance = module.create(ctx, defaultsFor(schema)) as unknown as PluginInstance;
 
     expect(instance.data.counters.score).toBe(0);
-    instance.start?.();
+    instance.onStart?.();
     expect(instance.data.counters.score).toBe(5);
 
     instance.commands?.tally?.();

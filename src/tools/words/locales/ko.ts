@@ -64,6 +64,19 @@ const ko = {
   'note-matches': '{count}개 낱말이 맞음',
   'note-anagrams': '철자 바꾸기 {count}개',
   'note-rack': '손패에서 {count}개',
+
+  // Data that arrives on demand; the home tile says so.
+  "theme": "주제",
+  "all-themes": "모든 주제",
+  "level": "난이도",
+  "level-easy": "쉬움",
+  "level-medium": "보통",
+  "level-hard": "어려움",
+  "loading": "{pack} 불러오는 중…",
+  "offline-list": "전체 사전이 로드되지 않았습니다. 이것은 짧은 목록입니다. 온라인 버전은 연결되면 모든 단어를 불러옵니다.",
+  "lazy-note": "전체 사전은 온라인일 때 로드됩니다. 짧은 목록은 오프라인에서도 작동합니다.",
+  "undo-theme": "단어 주제",
+  "undo-level": "난이도",
 };
 
 export default ko;

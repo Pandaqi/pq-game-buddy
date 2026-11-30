@@ -99,3 +99,46 @@ export function navigate(route: Route): void {
   if (location.hash === target) return;
   location.hash = target;
 }
+
+/**
+ * The absolute address of the app root. A page in the site build declares it on <body>
+ * as `data-root` (`../` for a tool, `../../` for a template), relative to the page it
+ * was written on; the single file, the dev shell and the plain hosted shell carry
+ * none, and their own address already is the app. Resolved once: after the first
+ * navigation the document lives at the root, where that relative path would point
+ * above it.
+ */
+let cachedRoot = '';
+export function appRootUrl(): string {
+  if (cachedRoot) return cachedRoot;
+  if (typeof document === 'undefined' || typeof location === 'undefined') return '';
+  const declared = document.body?.dataset.root ?? '';
+  if (!declared) return '';
+  try {
+    cachedRoot = new URL(declared, location.href).href;
+  } catch {
+    return '';
+  }
+  return cachedRoot;
+}
+
+/**
+ * Moves the address back to the app root while keeping the hash. A page in the site
+ * build is one way into the app, not a place to stay: without this, every later route,
+ * reload and copied link keeps the path of the page the visitor arrived on, and that
+ * page's own boot marker reopens over whatever screen the app is actually showing.
+ * Called once, at boot, before the first route is read; after that the document lives
+ * at the root and follows the hash, so there is nothing left to move. Replaces the
+ * history entry, so Back still leaves the app instead of the page.
+ */
+export function normalizeUrl(hash?: string): void {
+  if (typeof location === 'undefined' || typeof history === 'undefined') return;
+  const root = appRootUrl();
+  if (!root) return;
+  if (new URL(root).pathname === location.pathname) return;
+  try {
+    history.replaceState(history.state, '', `${root}${hash ?? location.hash}`);
+  } catch {
+    /* a browser that refuses the rewrite keeps the page address; the app still works */
+  }
+}

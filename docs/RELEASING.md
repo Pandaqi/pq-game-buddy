@@ -1,173 +1,125 @@
 # Releasing
 
-The release is two artifacts from one source, one automated gate, and a short list of
-things only a human can check.
+One source builds three artifacts: the hosted app, a page-per-tool site build, and one self-contained offline file. The npm package ships the built app. CI runs the gate and cuts GitHub releases; npm and pandaqi.com are the owner's steps.
 
-## 1. Build
+## 1. Build and check
 
 ```bash
 bun install
-bun run gen          # regenerate manifest, schemas and the template index
-bun run check        # manifest, tsc, svelte-check, tests, template lint, build
+bun run gen          # only after adding a tool, template or language
+bun run check        # gen --check, typecheck, tests, template lint, build
 ```
 
-`bun run check` must pass with no warnings before anything else happens. It fails on a
-stale manifest, a type error, an accessibility warning, a failing test, a template lint
-error, or a size regression.
+`bun run check` must pass. It fails on a stale manifest, a type error, an accessibility warning, a failing test, a template lint error or a size regression.
 
-Artifacts:
+| Artifact | Use |
+|----------|-----|
+| `dist/index.html`, `app.js`, `app.css`, `chunks/`, `fonts/` | Hosted build |
+| `dist/pq-game-buddy.html` | One file, works from `file://` |
+| `dist/<tool>/index.html`, `dist/template/<id>/index.html` | Only with `build:site` |
+| `dist/templates.json` | Catalogue that pandaqi.com checks its links against |
+| `dist/manifest.webmanifest`, `sw.js`, icons, `og.jpg`, `sitemap.xml` | Hosted install and link previews |
+| `dist/size.json` | Size report for `bun run size` |
 
-| Path | Use |
-|------|-----|
-| `dist/index.html`, `dist/app.js`, `dist/app.css` | Hosted build, cacheable |
-| `dist/fonts/` | The two `.woff2` faces the stylesheet asks for, relative to `app.css`; only the single file embeds them instead |
-| `dist/chunks/` | Lazy tool modules (view included), pages and template texts, fetched on demand |
-| `dist/<tool>/index.html` | Only from `bun run build:site`: one page per tool |
-| `dist/template/<id>/index.html` | Only from `bun run build:site`: one page per bundled or community template |
-| `dist/templates.json` | From every build: the catalogue (id, name, players, time, url) that <https://pandaqi.com> checks its `gamebuddy:` links against |
-| `dist/index.html` from `bun run build:single` | Everything embedded, nothing else in `dist/`: the copy-around file |
-| `dist/pq-game-buddy.html` | One self-contained file, works from `file://` |
-| `dist/size.json` | Size report read by `bun run size` |
-| `dist/manifest.webmanifest`, `dist/icon.webp`, `dist/icon-192.png`, `dist/sw.js` | Hosted install: manifest, badge icon (256 px WebP plus a PNG fallback) and service worker. The single file and the dev shell ship without them: both set the tab icon at runtime from the badge inlined in the bundle |
-| `dist/og.jpg` | The 1200 × 630 social card every hosted page names in its Open Graph tags. Served from the app root, so the URL is `<app>/og.jpg`; the tags themselves are absolute and use `PQGB_ORIGIN` |
-| `dist/sitemap.xml` | Written by every hosted build: the front page, plus every tool and template page in `site` mode. A crawler only reads a `robots.txt` at the domain root, so announce this file in pandaqi.com's own: add `Sitemap: https://pandaqi.com/game-buddy/sitemap.xml` there when the app goes live |
+Do not ship source maps, `node_modules`, `vault/` or `tests/`. The service worker is network-first with a cache fallback; bump `CACHE` in `public/sw.js` when the caching strategy changes.
 
-Never ship source maps, `node_modules`, the `vault/` reference folder, or anything from
-`tests/`.
+## 2. Version
 
-The service worker is network-first with a cache fallback, and its cache name lives in
-`public/sw.js`. Change caching rules, not just files: bump `CACHE` there when the
-strategy changes. The build injects the manifest link and the `pq-pwa` marker into
-hosted pages only, so the dev shell and the single file never register a worker.
+Semantic versioning. `package.json` is the only place the number is written; `bun run gen` copies it into `src/core/version.generated.ts`.
 
-## 2. Version and changelog
+- **patch:** a fix with no new surface;
+- **minor:** a tool, template, language, screen, file format or setting;
+- **major:** a change to the template format, a saved session's shape or a route.
 
-1. Decide the version (semver). The template format has its own version (`format: 1`)
-   and only changes with a compatibility note. Patch for a fix that adds no surface,
-   minor for anything new a player can use (a tool, a template, a language, a screen, a
-   setting), major for a break in the template format, a saved session or a route.
-2. Add a `CHANGELOG.md` entry: what changed for players, what changed for template
-   authors, and any known limitation that is new.
-3. Bump `version` in `package.json`, in the same commit as the work. It is the only place
-   the number is written: `bun run gen` copies it into `src/core/version.generated.ts`
-   (commit that too), and `bun run check` rejects a stale copy.
-4. Push to `main`. `.github/workflows/release.yml` is the only workflow: the `gate` job
-   runs `bun run check` on every push that changes something other than prose, and the
-   `release` job turns the number into a release by asking one question: has the GitHub
-   Release `v<version>` been published already?
+Bump the number in the same commit as the change, then run `bun run gen`.
 
-   Runs cost Actions minutes, so the workflow is deliberately quiet: no pull-request
-   trigger, and a push whose changed files are all `**.md` or under `docs/` starts no run.
-   A version bump still runs, because `package.json` is not ignored. A commit that is
-   only prose therefore changes nothing a player downloads, which is the point.
-   - **No** — it takes the gate's build as the hosted build, builds the other two
-     shapes, tags the commit `v<version>` and opens a Release with
-     `pq-game-buddy-<version>.html` (the single
-     file, everything embedded), `pq-game-buddy-<version>-hosted.zip` (the default
-     build: page, scripts, styles, lazy chunks, fonts) and
-     `pq-game-buddy-<version>-site.zip` (the same plus a page per tool and per template,
-     `sitemap.xml` and `templates.json`).
-   - **Yes** — it stops, so a change that leaves the number alone publishes nothing and
-     two changes that share a version ship as one release.
+## 3. GitHub release
 
-   The tag is created only after every artifact exists, so a red gate or a failed build
-   leaves no tag: fix it and push again, no version juggling. A run that was missed or
-   needs retrying can be started by hand from the Actions tab (the workflow has
-   `workflow_dispatch`). The workflow publishes a GitHub Release, not a deployment —
-   pandaqi.com is still §4 below.
+`.github/workflows/release.yml` runs on every push to `main` that changes something other than prose. Its `gate` job runs `bun run check`; the `release` job checks whether GitHub Release `v<version>` already exists.
 
-   Two repository settings are a one-time prerequisite and neither lives in the YAML
-   file. Settings → Actions → General has to allow actions: with "Disable actions"
-   selected, a push starts no run at all and the Actions tab says only "This workflow has
-   no runs yet". And Workflow permissions has to be "Read and write permissions", or the
-   release cannot push its tag. A push that produces no run is a settings question before
-   it is a workflow-file question.
+- **No:** it tags the commit, then publishes the single file, the hosted zip and the site zip.
+- **Yes:** it stops, so a change without a bump publishes nothing.
 
-## 3. Verify a downloaded copy
+A version bump always runs, because `package.json` is not in `paths-ignore`. A prose-only commit starts no run. A release can also be started by hand from the Actions tab.
 
-Open `dist/pq-game-buddy.html` directly from disk (double-click, `file://`):
+The repository needs two settings: Actions enabled, and workflow permissions set to "Read and write".
 
-- the home screen renders and the tool shelf works,
-- a timer starts and catches up after switching tabs,
-- a template opens, the score pad accepts a number, undo works,
-- the log records a finished game,
-- `#/selftest` reports no console errors and no network attempt.
+## 4. npm
+
+The package is `@pandaqi/pq-game-buddy`, public. `package.json` sets `publishConfig.access`, `files` and a `prepack` build, so `npm publish` packs only `bin/`, `dist/`, the docs, `AGENTS.md` and the licence, and builds `dist/` first.
+
+Authenticate once as the account that owns the `@pandaqi` scope. `bunx npm login` works with Bun alone; with npm installed, `npm login` is the same. Alternatively, create an access token on npmjs.com and add it to your own `~/.npmrc`:
+
+```
+//registry.npmjs.org/:_authToken=<your token>
+```
+
+Never put the token in this repository. Then, from the repository root:
+
+```bash
+bun pm pack --dry-run     # list the files and size first
+bun publish               # access is public through publishConfig; 2FA may ask for a code
+bunx npm view @pandaqi/pq-game-buddy version
+```
+
+`npm publish` works too if npm is installed. Both run `prepack`, which runs `bun run build`.
+
+The launcher (`npx pq-game-buddy`) opens `dist/pq-game-buddy.html`; `--path` prints its path.
+
+## 5. Verify a downloaded copy
+
+Open `dist/pq-game-buddy.html` directly from disk:
+
+- home renders and the tool shelf works;
+- a timer starts and catches up after switching tabs;
+- a template opens, the score pad accepts a number, undo works;
+- finishing a game writes one log entry;
+- `#/selftest` reports no console errors and no network requests.
 
 Repeat in a private window to prove nothing depends on old storage.
 
-## 4. Publish
+## 6. Publish to pandaqi.com
 
-These steps are the owner's, not an agent's:
-
-1. Copy `dist/` into the `tools` folder at <https://pandaqi.com>.
-2. Add or keep redirect stubs for the old tool URLs: `/tools/timer/`,
-   `/tools/dictionary/`, `/tools/randomness/`, `/tools/categorizer/` each point at the
-   matching `#/tool/<id>` route. Keep the old paths alive; do not rely on search
-   engines noticing a new URL.
-3. Check the live site over HTTPS: home, one tool, one template, one download. HTTPS is
-   required for install; service workers do not run from `file://`, which is why the
-   single file does not use one.
-4. Install the hosted build, open it once online, then go offline and reopen it: home
-   and the last-used tool must still load. Reload while online and confirm the version
-   in Settings changed, proving the worker is network-first.
-5. Check that the About panel credits every data source and shows the right version.
+1. Copy `dist/` into the `tools` folder at pandaqi.com.
+2. Keep redirects for the old URLs: `/tools/timer/`, `/tools/dictionary/`, `/tools/randomness/`, `/tools/categorizer/` point at the matching `#/tool/<id>` route.
+3. Check the live site over HTTPS: home, one tool, one template, one download.
+4. Install the hosted build, open it once online, then go offline and reopen it. Home and the last-used tool must load. Reload while online and confirm the version in Settings changes, proving the worker is network-first.
+5. Check the About panel credits the data sources and shows the right version.
 6. Confirm the download link serves `pq-game-buddy.html` with a sensible filename.
-7. Open `/game-buddy/sitemap.xml` and one template page. Every `<loc>` must be a URL that
-   answers, and the page's `canonical` must be the deployed origin rather than a localhost.
-   Submit the sitemap in Search Console once; after that a new template only needs the file
-   to be rebuilt and deployed, and Google re-reads the sitemap on its own schedule.
+7. Open `/game-buddy/sitemap.xml` and one template page. Every URL must answer, and the canonical URL must be the deployed origin. Submit the sitemap once.
 
-## 5. Human gates
+## 7. Checks a person must do
 
-None of these can be automated, and none may be reported as done until they are
-actually done. `ROADMAP.md` §7 keeps the same list.
+These cannot be automated, and none is done until it is actually done.
 
-- **Device matrix**: Chrome, Firefox, Edge, Safari desktop, iOS Safari, Android Chrome,
-  plus one browser at the Tier A floor (Chrome 87 or Safari 14). Portrait and
-  landscape, hosted and `file://`.
-- **Screen readers**: VoiceOver and NVDA on timer, score, reveal and turns. Checklist in
-  `docs/ACCESSIBILITY.md`.
-- **Contrast**: both themes plus table mode, measured rather than eyeballed.
-- **Keyboard-only** pass: one task per tool.
-- **Five-person first-use test**: find a timer, start it, score a round, load a
-  template. Fix every stumble, then re-run with two new people.
-- **Low-end profiling**: 2018-era Android, 4× CPU throttling, time to interactive,
-  memory, long tasks.
-- **Second screen**: display mode on a projector or TV, readable at 2 m.
-- **Visual audit**: table mode on a phone in daylight at 2 m, plus 320 px width and
-  200 percent zoom in light and dark. Checklist in `docs/STYLE.md` §9.
-- **Screenshots**: home, a session, the gallery and the reveal cover in light, dark and
-  table mode for the release page and the pandaqi.com tools index. Replace the old set;
-  delete any claim the pictures no longer support.
+- **Devices:** Chrome, Firefox, Edge, Safari desktop, iOS Safari and Android Chrome, plus one browser at the Tier A floor (Chrome 87 or Safari 14), portrait and landscape, hosted and `file://`.
+- **Screen readers:** VoiceOver and NVDA on timer, score, reveal and turns. Checklist in [ACCESSIBILITY.md](ACCESSIBILITY.md).
+- **Contrast:** both themes plus table mode, measured rather than eyeballed.
+- **Keyboard only:** one task per tool.
+- **First-use test:** five people find a timer, start it, score a round and load a template. Fix what trips them, then repeat with two new people.
+- **Low-end phone:** 2018-era Android, 4× CPU throttling; check time to interactive, memory and long tasks.
+- **Second screen:** display mode on a projector or TV, readable at 2 m.
+- **Visual check:** table mode on a phone in daylight; 320 px width and 200% zoom in light and dark. Run `bun run build && bun run audit:layout` first: it checks every screen and shelf tool at 320–1280 px for horizontal page scroll.
+- **Screenshots:** replace the set in `docs/screenshots/` when the UI changes; delete any claim the old pictures no longer support.
 
-## 6. After release
-
-Run this after any content or code change, not only at launch:
+## 8. After a release
 
 1. Open the hosted build and the downloaded file; both must load.
-2. Load three templates from different families (board, party, video game).
+2. Load three templates from different families.
 3. Start a timer, finish a game, confirm the log entry.
-4. Open display mode in a second tab and confirm it follows.
+4. Open display mode in a second tab.
 5. Print one score sheet.
-6. Switch light, dark and table mode on a phone; nothing clips, nothing scrolls the
-   page sideways, the score is still the loudest thing on screen.
-7. `#/selftest`: no console errors, no network attempt.
-7. Check the About panel and the changelog are current.
+6. Switch light, dark and table mode; nothing may scroll the page sideways.
+7. Run `#/selftest`: no console errors, no network requests.
+8. Check the About panel and the version.
 
-## 7. When something is broken
+## 9. When something is broken
 
-- **A bundled template fails to load**: it is a release blocker. Fix the template or
-  remove it; never ship a file that the linter or the round-trip test rejects.
-- **A user's template fails**: triage rule is "broken template beats new tool". Ask for
-  the file, reproduce in the editor, and turn the case into a test.
-- **A size regression**: cut code. The budget revision path exists (see `ROADMAP.md`
-  §5.2) and is used once per milestone at most, with the arithmetic written down.
-- **A security report**: there is no server and no account. The realistic issues are
-  storage handling, URL-fragment parsing and template parsing. Reproduce offline, add a
-  test, then ship.
+- **A bundled template fails to load:** release blocker. Fix or remove it; never ship a file the linter or round-trip test rejects.
+- **A user's template fails:** ask for the file, reproduce it in the editor, and add a test for the case.
+- **A size regression:** cut code. Do not raise a budget to fit it.
+- **A security report:** there is no server and no account. The realistic areas are storage, URL-fragment parsing and template parsing. Reproduce offline, add a test, then ship.
 
-## 8. Rollback
+## 10. Rollback
 
-Keep the previous `dist/` and the previous single file. Rolling back is copying the old
-folder back; user data is separate (storage keys are versioned, and sessions are
-independent of the build). Never ship a migration that deletes sessions.
+Keep the previous `dist/` and the previous single file. Rolling back is copying the old folder back. User data is separate; storage keys are versioned, and sessions do not depend on the build. Never ship a migration that deletes sessions.

@@ -15,7 +15,7 @@ const de = {
   'build-title': 'Bogen bauen',
   'row-col': 'Zeile {row}, Spalte {column}',
   'formula-bad':
-    'Diese Formel lässt sich nicht lesen. Nutze Zählernamen, Zahlen, + − * / und min/max/round.',
+    'Diese Formel lässt sich nicht lesen. Nutze Zählernamen, Zahlen, + − * / und min/max/round/abs.',
   'no-formula': 'Noch keine Formel. Öffne den Baukasten, um eine hinzuzufügen.',
   'add-field': 'Ein Feld hinzufügen',
   'label-placeholder': 'Beschriftung',

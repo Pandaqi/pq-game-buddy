@@ -2,7 +2,7 @@
 
 const en = {
   title: 'Lives',
-  blurb: 'Three hearts, two extra tracks, one last chance.',
+  blurb: 'Track lives, HP or stocks, with extra tracks and elimination.',
   'who-lives': 'Who has lives',
   shared: 'Shared',
   'per-player': 'Per player',

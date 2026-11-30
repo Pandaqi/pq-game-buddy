@@ -20,9 +20,9 @@ format: 1
 
 [rules]
 Every game here runs on the Maybe Mechanic: one player proposes, everyone votes yes or no at the same time, and the result pays some players and costs others.
-- Maybe Movies (3-6): pitch a film from the market; yes votes pay its budget, no votes sink it, and a successful film pays the yes voters
+- Maybe Movies (3-6): pitch a film from the market; yes votes add to the total, no votes subtract, and reaching its budget makes the film succeed and pay the yes voters in vote cards
 - Maybe Missions (3-6): prepare a mission; the majority decides success, and every yes voter collects a card, green on success, red on failure
-- Maybe Minister (3-6): propose laws; accepted laws become scoring rules, and the first player to 25 points wins
+- Maybe Minister (3-6): propose 2-5 cards; accepted Law cards become permanent rules, and the first player to 25 points wins
 - Votes are secret: pick your card, then reveal together. The ballot below records the direction; the number on your card is what counts
 - Maybe Movies and Maybe Missions end when the votes run out; the highest total wins
 - The series page has every rulebook and the printable material

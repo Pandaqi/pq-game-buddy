@@ -25,7 +25,7 @@ Take turns building an offer of ascending cards, then auction it; whoever takes 
 - Ask in that order who wants the offer; the first player to take it adds every offer card to their score pile
 - A player who does not want it discards a random card from their score pile, then adds one card from their hand to the offer anywhere in the row
 - The last player in the order must take the offer, and so must anyone who cannot pay to skip
-- The lowest bid starts the next offer, and every other bid is discarded
+- The lowest bidder starts the next offer, and every other bid is discarded
 - The game ends when all players are out of cards; add up the price value of your score pile and the highest total wins
 
 [tool reveal]

@@ -23,7 +23,7 @@ Everyone steers one vehicle together, and the trick is keeping it in one piece.
 - Play happens in rounds: take clockwise turns putting a vehicle card facedown under an empty instruction token
 - Then reveal the instructions left to right and move; the player who filled the first slot starts the next round
 - Visit all 5 collectibles to win; lose at once when the health deck is empty
-- Taking damage reveals the next health card, and its handicap stays in force
+- The top health card already applies; damage reveals the next handicap, which stays in force
 - No table talk by default; the Discuss card is the way to buy some
 - The five major games share this core and change the vehicle; the two specials are standalone spin-offs
 - Track damage here; when the health deck runs out, the vehicle is lost

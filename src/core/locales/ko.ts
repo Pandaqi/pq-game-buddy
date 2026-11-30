@@ -13,6 +13,8 @@ const ko: Dict = {
   'app.unmute': '소리 켜기',
   'app.settings': '설정',
   'app.close-settings': '설정 닫기',
+  'app.show-header': '상단 표시줄 표시',
+  'app.hide-header': '상단 표시줄 숨기기',
   'app.language': '언어',
   'app.dismiss': '닫기',
   'app.close': '닫기',
@@ -47,7 +49,7 @@ const ko: Dict = {
 
   'home.title-1': '게임의 밤,',
   'home.title-2': '정리 끝.',
-  'home.kicker': '로컬에서, 무료로, 군더더기 없이.',
+  'home.kicker': '오프라인. 이 기기에 저장됩니다.',
   'home.lede': '가진 게임에 쓸 타이머, 주사위, 점수판, 템플릿.',
   'home.continue': '멈춘 곳에서 이어서',
   'home.tools': '도구',
@@ -470,6 +472,12 @@ const ko: Dict = {
   'editor.mode-tool': '도구 파일',
   'editor.install': '이 도구 넣기',
   'home.yours': '내 것',
+
+  // Data that arrives on demand; the home tile says so.
+  "home.extra-data": "추가 데이터",
+  "home.needs-online": "인터넷 필요",
+  "selftest.data": "불러온 사전: {count}",
+  "selftest.data-note": "(선언된 데이터이며 오류가 아닙니다)",
 };
 
 export default ko;

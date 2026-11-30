@@ -10,6 +10,8 @@ const id: Dict = {
   'app.unmute': 'Aktifkan suara',
   'app.settings': 'Pengaturan',
   'app.close-settings': 'Tutup pengaturan',
+  'app.show-header': 'Tampilkan bilah atas',
+  'app.hide-header': 'Sembunyikan bilah atas',
   'app.language': 'Bahasa',
   'app.dismiss': 'Tutup',
   'app.close': 'Tutup',
@@ -42,7 +44,7 @@ const id: Dict = {
   'nav.more': 'Lainnya',
   'home.title-1': 'Malam permainan,',
   'home.title-2': 'beres.',
-  'home.kicker': 'Lokal, gratis, tanpa ribet.',
+  'home.kicker': 'Offline. Tersimpan di perangkat ini.',
   'home.lede': 'Pengatur waktu, dadu, lembar poin, dan templat untuk permainan yang kamu punya.',
   'home.continue': 'Lanjutkan dari tempat berhenti',
   'home.tools': 'Alat',
@@ -438,6 +440,12 @@ const id: Dict = {
   'editor.mode-tool': 'Berkas alat',
   'editor.install': 'Pasang alat ini',
   'home.yours': 'Punyamu',
+
+  // Data that arrives on demand; the home tile says so.
+  "home.extra-data": "Data tambahan",
+  "home.needs-online": "Butuh internet",
+  "selftest.data": "Kamus dimuat: {count}",
+  "selftest.data-note": "(data yang dinyatakan, bukan kesalahan)",
 };
 
 export default id;

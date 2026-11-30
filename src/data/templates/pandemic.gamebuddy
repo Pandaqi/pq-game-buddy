@@ -13,15 +13,15 @@ format: 1
 
 [setup]
 - Give every player a role card and a pawn
-- Place three cubes of each colour on the starting cities
-- Shuffle the infection deck and infect nine cities
+- Infect nine cities: three with three cubes, three with two, three with one
+- Shuffle the rest of the infection deck into the draw pile
 - Put the outbreak and cure markers within reach
 
 [rules]
 A cooperative race to cure four diseases before the world runs out of time.
 - Each turn: four actions, then draw cards, then infect cities
 - The infection rate rises with every outbreak
-- Five outbreaks or running out of cubes loses the game
+- Eight outbreaks or running out of cubes loses the game
 - Track the cube supply and outbreaks here; cure all four to win
 
 [tool counters]

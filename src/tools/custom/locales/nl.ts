@@ -14,7 +14,7 @@ const nl = {
   build: 'Het blad bouwen',
   'build-title': 'Het blad bouwen',
   'row-col': 'Rij {row}, kolom {column}',
-  'formula-bad': 'Die formule is niet te lezen. Gebruik tellernamen, getallen, + − * / en min/max/round.',
+  'formula-bad': 'Die formule is niet te lezen. Gebruik tellernamen, getallen, + − * / en min/max/round/abs.',
   'no-formula': 'Nog geen formule. Open de bouwer om er een toe te voegen.',
   'add-field': 'Een veld toevoegen',
   'label-placeholder': 'label',

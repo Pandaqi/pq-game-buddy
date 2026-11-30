@@ -20,6 +20,13 @@ export type ToolFamily = 'randomize' | 'time' | 'track' | 'reveal' | 'reference'
  */
 export type SeatScope = 'multi' | 'one' | 'none';
 
+/**
+ * Where a tool's data comes from. `bundled` is the default: everything is in the
+ * app. `lazy` fetches a big data set on demand and keeps a short offline fallback;
+ * `online` cannot work without the network and is left out of the single-file build.
+ */
+export type DataSource = 'bundled' | 'lazy' | 'online';
+
 export interface ToolMeta {
   id: string;
   title: string;
@@ -31,6 +38,8 @@ export interface ToolMeta {
   /** Inline SVG markup from `core/ui/icons.ts`. Trusted build-time constant. */
   icon: string;
   tags: string[];
+  /** Omitted means `bundled`; the home screen badges the other two. */
+  data?: DataSource;
 }
 
 export interface SessionApi {
@@ -65,9 +74,11 @@ export interface ToolInstance<TState extends object = Record<string, unknown>> {
   load(state: unknown): void;
   /**
    * Fresh session only: the shell calls it after `create`, before the first save.
-   * A resumed session loads instead, so a start hook cannot run twice.
+   * A resumed session loads instead, so an on-start hook cannot run twice. It is
+   * deliberately not called `start`: several tools already use that word for a
+   * button action (the Timer), and the shell must never press a button by itself.
    */
-  start?(): void;
+  onStart?(): void;
   /** Settings back out to a template. */
   presetFromState(): PresetValues;
   /** Named actions for scripts, overlay and keys. */

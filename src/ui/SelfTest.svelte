@@ -19,6 +19,7 @@
 
   let results = $state<Result[]>([]);
   let networkAttempts = $state(0);
+  let dataAttempts = $state(0);
   let ran = $state(false);
 
   function makeContext(): ToolContext {
@@ -52,6 +53,7 @@
 
   async function run(): Promise<void> {
     results = [];
+    dataAttempts = 0;
     const host = document.getElementById('selftest-host');
     for (const meta of manifest) {
       const ctx = makeContext();
@@ -87,6 +89,12 @@
     const originalFetch = window.fetch;
     const originalOpen = XMLHttpRequest.prototype.open;
     window.fetch = ((...args: Parameters<typeof fetch>) => {
+      // A tool may declare that it loads extra data on demand; that attempt is
+      // counted apart from the requests nothing is allowed to make.
+      if (String(args[0]).includes('/dictionaries/')) {
+        dataAttempts += 1;
+        return Promise.reject(new Error('data is not loaded during the self-test'));
+      }
       networkAttempts += 1;
       console.error('[selftest] network request attempted', args[0]);
       return Promise.reject(new Error('network is disabled'));
@@ -123,6 +131,9 @@
     {t('selftest.network', { count: networkAttempts })}
     {networkAttempts === 0 ? t('selftest.network-fine') : t('selftest.network-bug')}
   </p>
+  {#if dataAttempts > 0}
+    <p class="dim small">{t('selftest.data', { count: dataAttempts })} {t('selftest.data-note')}</p>
+  {/if}
 
   <button type="button" onclick={() => run()}>{t('selftest.again')}</button>
   <div id="selftest-host" class="host" aria-hidden="true"></div>

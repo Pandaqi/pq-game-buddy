@@ -14,7 +14,7 @@ const zh = {
   build: '做出这张表',
   'build-title': '做出这张表',
   'row-col': '第 {row} 行第 {column} 列',
-  'formula-bad': '这个公式读不出来。用计数器名字、数字、+ − * / 以及 min/max/round。',
+  'formula-bad': '这个公式读不出来。用计数器名字、数字、+ − * / 以及 min/max/round/abs。',
   'no-formula': '还没有公式。打开制作面板加一个。',
   'add-field': '添加字段',
   'label-placeholder': '标签',

@@ -13,6 +13,8 @@ const pl: Dict = {
   'app.unmute': 'Włącz dźwięki',
   'app.settings': 'Ustawienia',
   'app.close-settings': 'Zamknij ustawienia',
+  'app.show-header': 'Pokaż górny pasek',
+  'app.hide-header': 'Ukryj górny pasek',
   'app.language': 'Język',
   'app.dismiss': 'Zamknij',
   'app.close': 'Zamknij',
@@ -47,7 +49,7 @@ const pl: Dict = {
 
   'home.title-1': 'Wieczór gier,',
   'home.title-2': 'ogarnięty.',
-  'home.kicker': 'Lokalna, darmowa pomoc do grania bez bzdur.',
+  'home.kicker': 'Offline. Zapisane na tym urządzeniu.',
   'home.lede': 'Minutniki, kości, karty wyników i szablony do gier, które masz.',
   'home.continue': 'Wróć tam, gdzie skończyłeś',
   'home.tools': 'Narzędzia',
@@ -481,6 +483,12 @@ const pl: Dict = {
   'editor.mode-tool': 'Plik narzędzia',
   'editor.install': 'Zainstaluj to narzędzie',
   'home.yours': 'Twoje',
+
+  // Data that arrives on demand; the home tile says so.
+  "home.extra-data": "Dodatkowe dane",
+  "home.needs-online": "Wymaga internetu",
+  "selftest.data": "Wczytane słowniki: {count}",
+  "selftest.data-note": "(zadeklarowane dane, nie błąd)",
 };
 
 export default pl;

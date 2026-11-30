@@ -4,6 +4,7 @@ import type { PresetValues } from '../../core/template/schema';
 import { WORD_LANGS, cachedPack, loadWordPack, packName, type WordLang } from '../../data/words/packs';
 import {
   EMPTY_FILTERS,
+  WORD_LEVELS,
   anagramWords,
   closeMatches,
   codenamesBoard,
@@ -11,8 +12,10 @@ import {
   normalise,
   pickLetters,
   rackWords,
+  selectWords,
   type CodenamesBoard,
   type WordFilters,
+  type WordLevel,
   type WordMode,
 } from './logic';
 import Words from './Words.svelte';
@@ -33,6 +36,9 @@ export interface WordsState {
   lang: WordLang;
   /** False until this language's pack has arrived; every action waits for it. */
   ready: boolean;
+  /** Empty means every theme; a theme id comes from the dictionary itself. */
+  theme: string;
+  level: WordLevel;
   mode: WordMode;
   query: string;
   letters: string;
@@ -52,6 +58,8 @@ export interface WordsState {
 
 export interface WordsActions {
   setLang(lang: WordLang): void;
+  setTheme(theme: string): void;
+  setLevel(level: WordLevel): void;
   setMode(mode: WordMode): void;
   setQuery(value: string): void;
   setLetters(value: string): void;
@@ -78,6 +86,8 @@ function create(ctx: ToolContext, values: PresetValues = {}): WordsInstance {
   const data = $state<WordsState>({
     lang,
     ready: false,
+    theme: String(values.theme ?? ''),
+    level: WORD_LEVELS.includes(values.level as WordLevel) ? (values.level as WordLevel) : 'hard',
     mode: (values.mode as WordMode) ?? 'check',
     query: '',
     letters: String(values.letters ?? ''),
@@ -97,6 +107,31 @@ function create(ctx: ToolContext, values: PresetValues = {}): WordsInstance {
 
   function allWords(): string[] {
     return [...(cachedPack(data.lang)?.words ?? []), ...data.extra];
+  }
+
+  /**
+   * The pool a game may draw from. The core list has no themes, so a theme from a
+   * previous language never filters it down to nothing.
+   */
+  function playWords(): string[] {
+    const pack = cachedPack(data.lang);
+    if (!pack?.live) return allWords();
+    return [...selectWords(pack.entries, data.theme, data.level), ...data.extra];
+  }
+
+  /**
+   * Codenames needs 25 distinct words. A narrow theme first relaxes the difficulty
+   * (the theme matters more to the board), then falls back to the whole list.
+   */
+  function boardWords(): string[] {
+    const selected = playWords();
+    if (selected.length >= 25) return selected;
+    const pack = cachedPack(data.lang);
+    if (pack?.live && data.theme) {
+      const themeOnly = selectWords(pack.entries, data.theme, 'hard');
+      if (themeOnly.length >= 25) return [...themeOnly, ...data.extra];
+    }
+    return allWords();
   }
 
   /** Fetch this language's pack (a chunk); answers false when the language moved on. */
@@ -120,7 +155,7 @@ function create(ctx: ToolContext, values: PresetValues = {}): WordsInstance {
       });
       return;
     }
-    data.board = codenamesBoard(ctx.rng, allWords());
+    data.board = codenamesBoard(ctx.rng, boardWords());
   }
 
   void ensurePack().then((ok) => {
@@ -143,6 +178,8 @@ function create(ctx: ToolContext, values: PresetValues = {}): WordsInstance {
       if (!state || typeof state !== 'object') return;
       const raw = state as Partial<WordsState>;
       if (WORD_LANGS.includes(raw.lang as WordLang)) data.lang = raw.lang as WordLang;
+      if (typeof raw.theme === 'string') data.theme = raw.theme;
+      if (WORD_LEVELS.includes(raw.level as WordLevel)) data.level = raw.level as WordLevel;
       if (typeof raw.mode === 'string') data.mode = raw.mode;
       if (typeof raw.query === 'string') data.query = raw.query;
       if (typeof raw.letters === 'string') data.letters = raw.letters;
@@ -182,6 +219,8 @@ function create(ctx: ToolContext, values: PresetValues = {}): WordsInstance {
     presetFromState() {
       return {
         profile: data.lang,
+        theme: data.theme,
+        level: data.level,
         mode: data.mode,
         letters: data.letters,
         pattern: data.filters.pattern,
@@ -231,8 +270,35 @@ function create(ctx: ToolContext, values: PresetValues = {}): WordsInstance {
       note(translate('words.note-pack', { pack: packName(next) }));
       data.board = { words: [], key: [], revealed: [] };
       void ensurePack().then((ok) => {
-        if (ok) ensureBoard();
+        if (!ok) return;
+        const pack = cachedPack(data.lang);
+        if (pack?.live && data.theme && !pack.themes[data.theme]) data.theme = '';
+        ensureBoard();
       });
+    },
+    setTheme(theme) {
+      if (theme === data.theme) return;
+      ctx.undo.push(translate('words.undo-theme'));
+      data.theme = theme;
+      data.results = [];
+      data.scored = [];
+      data.check = null;
+      if (data.mode === 'codenames') {
+        data.board = { words: [], key: [], revealed: [] };
+        ensureBoard();
+      }
+    },
+    setLevel(level) {
+      if (level === data.level) return;
+      ctx.undo.push(translate('words.undo-level'));
+      data.level = level;
+      data.results = [];
+      data.scored = [];
+      data.check = null;
+      if (data.mode === 'codenames') {
+        data.board = { words: [], key: [], revealed: [] };
+        ensureBoard();
+      }
     },
     setMode(mode) {
       if (mode === data.mode) return;
@@ -276,7 +342,7 @@ function create(ctx: ToolContext, values: PresetValues = {}): WordsInstance {
         return;
       }
       if (data.seed.trim()) ctx.rng.seed(data.seed.trim());
-      const words = allWords();
+      const words = playWords();
       data.results = [];
       data.scored = [];
       data.check = null;
@@ -289,9 +355,9 @@ function create(ctx: ToolContext, values: PresetValues = {}): WordsInstance {
           }
           // A pack keeps its accents and its CJK characters; the query arrives folded,
           // so compare against the same shape or half a pack can never be found.
-          const set = new Set(words.map((item) => normalise(item)).filter(Boolean));
+          const set = new Set(allWords().map((item) => normalise(item)).filter(Boolean));
           const valid = set.has(word);
-          data.check = { word, valid, close: valid ? [] : closeMatches(words, word) };
+          data.check = { word, valid, close: valid ? [] : closeMatches(allWords(), word) };
           note(
             translate(valid ? 'words.summary-in' : 'words.summary-not-in', {
               word,
@@ -331,7 +397,7 @@ function create(ctx: ToolContext, values: PresetValues = {}): WordsInstance {
         return;
       }
       ctx.undo.push(translate('words.undo-board'));
-      data.board = codenamesBoard(ctx.rng, allWords());
+      data.board = codenamesBoard(ctx.rng, boardWords());
       data.showKey = false;
       note(translate('words.note-board'));
     },

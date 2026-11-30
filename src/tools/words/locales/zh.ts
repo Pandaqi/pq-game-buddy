@@ -64,6 +64,19 @@ const zh = {
   'note-matches': '{count} 个词符合',
   'note-anagrams': '变位词 {count} 个',
   'note-rack': '手牌里 {count} 个词',
+
+  // Data that arrives on demand; the home tile says so.
+  "theme": "主题",
+  "all-themes": "所有主题",
+  "level": "难度",
+  "level-easy": "简单",
+  "level-medium": "中等",
+  "level-hard": "困难",
+  "loading": "正在加载{pack}…",
+  "offline-list": "完整词典尚未加载；这是短列表。在线版会在联网时加载所有单词。",
+  "lazy-note": "完整词典在联网时加载。短列表可离线使用。",
+  "undo-theme": "单词主题",
+  "undo-level": "难度",
 };
 
 export default zh;

@@ -20,7 +20,7 @@ format: 1
 [rules]
 Three poker-inspired card games; each keeps the patterns and drops a different part of poker.
 - Six of Sparrows (2-5): bid on a pattern while the cards are still arriving; an exact pattern scores its value divided by the cards you held, a miss costs 10 points
-- Noble Flood (2-6): pick contracts, build a shared 5x5 map and complete their patterns; met contracts score plus, missed ones minus
+- Noble Flood (2-6): pick contracts, build a shared map up to 5x5 and complete their patterns; met contracts score plus, missed ones minus
 - Pietenpoker (3-9): a simpler Sinterklaas poker with two combinations, same suit or same number; the Dutch rulebook has the full rules
 - Six of Sparrows plays to a recommended 500 points
 - Noble Flood ends when the contract deck runs out; Pietenpoker ends when the deck can no longer deal a round

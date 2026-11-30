@@ -14,7 +14,7 @@ const vi = {
   'build': 'Dựng trang',
   'build-title': 'Dựng trang',
   'row-col': 'Hàng {row}, cột {column}',
-  'formula-bad': 'Không đọc được công thức này. Dùng tên bộ đếm, số, + − * / và min/max/round.',
+  'formula-bad': 'Không đọc được công thức này. Dùng tên bộ đếm, số, + − * / và min/max/round/abs.',
   'no-formula': 'Chưa có công thức. Mở phần dựng để thêm.',
   'add-field': 'Thêm ô nhập',
   'label-placeholder': 'nhãn',

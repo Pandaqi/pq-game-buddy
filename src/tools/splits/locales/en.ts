@@ -16,7 +16,7 @@ const en = {
   'save-best': 'Save as best',
   'clear-best': 'Clear best',
   'reset-attempts': 'Reset attempts',
-  'keys-hint': 'Space splits, R resets. Big numbers, no clutter.',
+  'keys-hint': 'Space splits and R resets.',
   'empty-title': 'No splits yet',
   'empty-body': 'Add segment names, with an optional target time, to time a route.',
   'add-splits': 'Add splits',

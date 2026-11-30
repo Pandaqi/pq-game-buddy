@@ -6,6 +6,7 @@
 import { describe, expect, test } from 'bun:test';
 import { setLanguage, startLanguage } from '../src/core/i18n.svelte';
 import { makePlayers, parseSessionFile, playerName, seatKey, toolSeats } from '../src/core/session';
+import { rulesFirst } from '../src/core/template/session-tools';
 
 describe('player names', () => {
   test('a seat the app named is stored blank and said in the active language', async () => {
@@ -53,5 +54,19 @@ describe('player names', () => {
     expect(parsed?.players[0].seat).toBe(2);
     expect(parsed?.players[1].seat).toBeUndefined();
     expect(parsed?.players[1].name).toBe('Ada');
+  });
+});
+
+describe('template tool order', () => {
+  const tool = (toolId: string) => ({ toolId, instanceId: toolId, values: {}, line: 1 });
+
+  test('the rules come first, wherever the template wrote them', () => {
+    const ordered = rulesFirst([tool('score'), tool('timer'), tool('rules')]);
+    expect(ordered.map((item) => item.toolId)).toEqual(['rules', 'score', 'timer']);
+  });
+
+  test('a template without rules keeps its own order', () => {
+    const tools = [tool('score'), tool('timer')];
+    expect(rulesFirst(tools)).toBe(tools);
   });
 });

@@ -12,9 +12,9 @@ license: CC-BY-SA-4.0
 format: 1
 
 [setup]
-- Deal six cards each and two to the crib
-- Cut for the starter card
-- Each player discards two more into the crib
+- Deal six cards each
+- Each player discards two into the crib
+- Cut the starter card
 - Agree a board and pegs
 
 [rules]

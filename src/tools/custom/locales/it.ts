@@ -14,7 +14,7 @@ const it = {
   'build': 'Costruisci il foglio',
   'build-title': 'Costruisci il foglio',
   'row-col': 'Riga {row}, colonna {column}',
-  'formula-bad': 'Questa formula non si legge. Usa nomi dei contatori, numeri, + − * / e min/max/round.',
+  'formula-bad': 'Questa formula non si legge. Usa nomi dei contatori, numeri, + − * / e min/max/round/abs.',
   'no-formula': 'Ancora nessuna formula. Apri il costruttore per aggiungerne una.',
   'add-field': 'Aggiungi un campo',
   'label-placeholder': 'etichetta',

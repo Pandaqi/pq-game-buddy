@@ -7,6 +7,17 @@ const preset: PresetSchema = {
     default: 'en',
     label: 'Word pack',
   },
+  theme: {
+    type: 'string',
+    default: '',
+    label: 'Theme id (empty = every theme)',
+  },
+  level: {
+    type: 'enum',
+    values: ['easy', 'medium', 'hard'],
+    default: 'hard',
+    label: 'Word difficulty',
+  },
   mode: {
     type: 'enum',
     values: ['check', 'filters', 'anagram', 'rack', 'letters', 'codenames'],

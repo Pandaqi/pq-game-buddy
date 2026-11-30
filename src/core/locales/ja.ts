@@ -13,6 +13,8 @@ const ja: Dict = {
   'app.unmute': '音を出す',
   'app.settings': '設定',
   'app.close-settings': '設定を閉じる',
+  'app.show-header': '上部バーを表示',
+  'app.hide-header': '上部バーを隠す',
   'app.language': '言語',
   'app.dismiss': '閉じる',
   'app.close': '閉じる',
@@ -47,7 +49,7 @@ const ja: Dict = {
 
   'home.title-1': 'ゲーム会を、',
   'home.title-2': 'すっきり。',
-  'home.kicker': 'ローカルで無料、気取らないゲームの相棒。',
+  'home.kicker': 'オフライン。この端末に保存。',
   'home.lede': '手持ちのゲームに使えるタイマー、サイコロ、スコア表、テンプレート。',
   'home.continue': '続きから始める',
   'home.tools': 'ツール',
@@ -473,6 +475,12 @@ const ja: Dict = {
   'editor.mode-tool': 'ツールファイル',
   'editor.install': 'このツールを入れる',
   'home.yours': '自分のもの',
+
+  // Data that arrives on demand; the home tile says so.
+  "home.extra-data": "追加データ",
+  "home.needs-online": "インターネットが必要",
+  "selftest.data": "読み込んだ辞書: {count}",
+  "selftest.data-note": "（宣言されたデータで、不具合ではありません）",
 };
 
 export default ja;

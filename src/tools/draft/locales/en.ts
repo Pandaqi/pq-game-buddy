@@ -2,7 +2,7 @@
 
 const en = {
   title: 'Draft',
-  blurb: 'Snake or linear pick order, a pick clock, and auctions.',
+  blurb: 'Snake or linear pick order, a pick clock and auctions.',
   auction: 'Auction',
   'on-block': 'On the block:',
   bid: 'Bid:',

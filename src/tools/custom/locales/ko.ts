@@ -14,7 +14,7 @@ const ko = {
   build: '표 만들기',
   'build-title': '표 만들기',
   'row-col': '{row}행 {column}열',
-  'formula-bad': '이 식은 읽을 수 없습니다. 카운터 이름, 숫자, + − * /, min/max/round를 쓰세요.',
+  'formula-bad': '이 식은 읽을 수 없습니다. 카운터 이름, 숫자, + − * /, min/max/round/abs를 쓰세요.',
   'no-formula': '아직 식이 없습니다. 만드는 곳을 열어 더하세요.',
   'add-field': '항목 더하기',
   'label-placeholder': '이름표',

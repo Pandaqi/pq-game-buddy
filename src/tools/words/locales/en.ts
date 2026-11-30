@@ -64,6 +64,19 @@ const en = {
   'note-matches': '{count} words match',
   'note-anagrams': '{count} anagrams',
   'note-rack': '{count} rack words',
+
+  // Data that arrives on demand; the home tile says so.
+  "theme": "Theme",
+  "all-themes": "All themes",
+  "level": "Difficulty",
+  "level-easy": "Easy",
+  "level-medium": "Medium",
+  "level-hard": "Hard",
+  "loading": "Loading {pack}…",
+  "offline-list": "The full dictionary is not loaded, so this is the short list. The hosted version loads all words when you are online.",
+  "lazy-note": "The full dictionary loads when you are online. A short list works offline.",
+  "undo-theme": "word theme",
+  "undo-level": "word difficulty",
 };
 
 export default en;

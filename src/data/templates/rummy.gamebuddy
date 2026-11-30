@@ -22,7 +22,7 @@ Meld your cards into sets and runs, then go out before anyone else.
 - A turn is draw one, then discard one
 - A set is three or four of a kind; a run is three or more in one suit
 - Lay melds down when you can, and add to the table's melds
-- Go out by melding or discarding your last card, and score the cards still in other hands
+- Go out by discarding your last card after melding, and score the cards still in other hands
 - Face cards count ten, aces one or fifteen, and the first to the target wins
 
 [tool decks cards]

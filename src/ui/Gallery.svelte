@@ -9,8 +9,9 @@
   import { parseTemplate, resolveTemplate, type TemplateVariant } from '../core/template/parse';
   import { toolSchema } from '../core/tool-file';
   import { templateIdUrl } from '../core/template/share-link';
-  import { applyVariant, toolsForSession } from '../core/template/session-tools';
+  import { applyVariant, rulesFirst, toolsForSession } from '../core/template/session-tools';
   import { ensureTemplateMarks, templateMarkLazy, templateMarksVersion } from '../core/ui/marks.svelte';
+  import SeatNames from '../core/ui/SeatNames.svelte';
   import Sheet from '../core/ui/Sheet.svelte';
   import { listTemplates, templateText, type TemplateSummary } from '../data/templates';
 
@@ -29,7 +30,7 @@
   let chosenText = $state('');
   let chosenVariants = $state<TemplateVariant[]>([]);
   let variantId = $state('');
-  let seats = $state(2);
+  let seatDraft = $state<string[]>([]);
   let imports = $state<RecentImport[]>(listRecentImports());
   let {
     onupload,
@@ -95,6 +96,11 @@
     return match[2] === 'h' ? value * 60 : value;
   }
 
+  /** One blank seat per player, waiting for the names the table types in. */
+  function seedSeats(count: number): string[] {
+    return Array.from({ length: Math.max(1, Math.min(20, count)) }, () => '');
+  }
+
   function toggleFavourite(id: string): void {
     favourites = favourites.includes(id) ? favourites.filter((item) => item !== id) : [...favourites, id];
     writeJson(KEYS.favorites, favourites);
@@ -102,14 +108,17 @@
 
   function choose(template: TemplateSummary): void {
     chosen = template;
-    seats = rangeOf(template).min;
+    seatDraft = seedSeats(template.players ? rangeOf(template).min : 2);
     chosenText = '';
     chosenVariants = [];
     variantId = '';
     void templateText(template.id).then((text) => {
       if (chosen?.id !== template.id) return;
       chosenText = text ?? '';
-      chosenVariants = parseTemplate(chosenText).template.variants;
+      const parsed = parseTemplate(chosenText).template;
+      chosenVariants = parsed.variants;
+      // A template that names its players fills the seats in as they arrive.
+      if (parsed.players.length) seatDraft = parsed.players.slice(0, 20);
     });
   }
 
@@ -135,7 +144,7 @@
     chosenText = entry.text;
     chosenVariants = parsed.variants;
     variantId = '';
-    seats = range?.min ?? 2;
+    seatDraft = parsed.players.length ? parsed.players.slice(0, 20) : seedSeats(range?.min ?? 2);
   }
 
   /** "What should we play?" offers a game from the current filters, not all of them. */
@@ -162,11 +171,11 @@
     // An installed tool file resolves here too, so a saved template previews its tools.
     const resolved = resolveTemplate(parsed.template, (id) => toolSchema(id));
     const range = parsed.template.game.players;
-    const count = parsed.template.players.length ? parsed.template.players.length : Math.max(1, Math.min(20, seats));
-    const names = parsed.template.players.length ? parsed.template.players : seatNames(count);
+    const names = seatDraft.length ? seatDraft.map((name) => name.trim()) : seatNames(2);
     const baseTools = toolsForSession(parsed.template, resolved.tools);
     const variant = parsed.template.variants.find((item) => item.id === variantId);
-    const tools = variant ? applyVariant(baseTools, variant) : baseTools;
+    // The rules come first: that is where a table starts, so it opens there.
+    const tools = rulesFirst(variant ? applyVariant(baseTools, variant) : baseTools);
     await store.start({
       gameName: parsed.template.game.name || template.name,
       players: names,
@@ -325,17 +334,16 @@
         {/each}
       </div>
     {/if}
-    {#if !current.players}
-      <label class="field">
-        <span>{t('gallery.seats')}</span>
-        <input type="number" min="1" max="20" bind:value={seats} />
-      </label>
-    {:else if current.players.includes('-')}
-      <label class="field">
-        <span>{t('gallery.seats-range', { range: current.players })}</span>
-        <input type="number" min={rangeOf(current).min} max={rangeOf(current).max} bind:value={seats} />
-      </label>
+    {#if current.players?.includes('-')}
+      <p class="dim small">{t('gallery.seats-range', { range: current.players })}</p>
     {/if}
+    <SeatNames
+      names={seatDraft}
+      label={t('gallery.seats')}
+      min={current.players ? rangeOf(current).min : 1}
+      max={current.players ? rangeOf(current).max : 20}
+      onchange={(next) => (seatDraft = next)}
+    />
     <button type="button" class="wide primary" onclick={startChosen} disabled={!chosenText}>
       {chosenText ? t('seats.start') : t('gallery.loading')}
     </button>
@@ -492,6 +500,10 @@
     margin: 0;
     padding: 0;
     display: grid;
+    /* An implicit auto track grows to its card's min-content width, which is wider
+       than a 320 px phone once the scrollbar is counted. Pin the track to the
+       container so a long game name wraps inside the card instead. */
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-3);
   }
   @media (min-width: 34rem) {
@@ -501,9 +513,11 @@
   }
   .list li {
     position: relative;
+    min-width: 0;
   }
   .card {
     width: 100%;
+    min-width: 0;
     height: 100%;
     display: flex;
     flex-direction: column;

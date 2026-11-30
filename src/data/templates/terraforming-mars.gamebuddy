@@ -15,7 +15,7 @@ format: 1
 - Give everyone a corporation and a starting hand of project cards
 - Set the three global parameters to their starting values
 - Place the ocean, temperature and oxygen markers
-- Agree the generation count
+- Play until oxygen, temperature and oceans are complete
 
 [rules]
 Raise oxygen, temperature and oceans until Mars is habitable, and score the most points.

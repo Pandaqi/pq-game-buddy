@@ -10,7 +10,7 @@ setup and the parts its games share, plus a short rules summary and a link to th
 where each sub-game's own rulebook lives. A standalone game gets its own template when
 the app has a real job to do: a scorepad, a timer, a blind bid or an elimination track.
 
-**Twenty templates cover eleven collections and nine standalone games: 47 of the 100
+**Twenty templates cover six collections and fourteen standalone games: 47 of the 100
 entries in the board-game category.** The other 53 are listed below with a specific
 reason; none is silently omitted.
 
@@ -151,7 +151,7 @@ the reason, not a lack of interest.
 ## What the rules check covered
 
 Each summary and every score or counter setting was read against the published rulebook
-on 17 November 2026. Paths below are under `pandaqi.com`.
+on 30 November 2026. Paths below are under `pandaqi.com`.
 
 | Template | Rule pages read | What the file now says |
 |----------|-----------------|------------------------|
@@ -164,7 +164,7 @@ on 17 November 2026. Paths below are under `pandaqi.com`.
 | Chiptales | the three `/chiptales/bet/<game>/rules/` pages | Six of Sparrows to 500, Noble Flood contracts, Pietenpoker won cards; highest total |
 | Feed the Beast | `/feed-the-beast/rules/` | 10 Tier 1 food each; end a turn with none to win; no scorepad |
 | Maybe Games | the three `/maybe-games/vote/<game>/rules/` pages | Secret simultaneous votes; Movies and Missions end when votes run out, Minister at 25 points |
-| Throneless Games | `/throneless-games/conquer/kingseat/rules/` and the collection page | Shared simultaneous vote, seat swaps and secret Loyalty; most votes for a Prince wins, ties go clockwise from the Kingseat; the other three games keep the core and add their own Princes |
+| Throneless Games | the four `/throneless-games/conquer/<game>/rules/` pages | Kingseat's simultaneous vote, seat swaps and secret Loyalty, plus Smallseat's Teller, Queenseat's Queen and Kaizerseat's Thronecards |
 | Keebble Games | `/keebble-games/spell/keebble/rules/` and the collection page | Vowels 1, consonants 3, unique letters 5; call two letters; hand limit 7; endgame at 10 edge letters; highest score; Domino and Knickknack need their own material |
 | Captain Flip | `/captain-flip/rules/` | Flip a tile and use the faceup or facedown action; score facedown tiles; empty the map; highest total |
 | Magnetmen | `/magnetmen/rules/` | Cross out one square and fill an inventory; more copies repel more neighbours; highest total when nobody can move |
@@ -178,10 +178,10 @@ on 17 November 2026. Paths below are under `pandaqi.com`.
 
 The Naivigation template describes only the shared core. The other four major vehicle
 rulebooks and the two specials' rulebooks were not read, so the file does not describe
-their unique rules. The Throneless template describes the shared core and Kingseat's
-verified round; it explicitly leaves each game's unique Princes and twists to that
-game's rulebook. The Keebble template describes base Keebble in full and only the
-material needs of Domino and Knickknack.
+their unique rules. The Throneless template gives each game's setup and ending, with
+Kingseat's round in full; it leaves each game's characters and twists to that game's
+rulebook. The Keebble template describes base Keebble in full and only the material
+needs of Domino and Knickknack.
 
 The blind-bid pad records whole numbers from 0 to 100, which covers the base deck and
 Double Devices; the negative numbers in Odd Inventions have to be noted by hand, and the
@@ -211,5 +211,4 @@ is 2–6 with a 20–60 minute range: Keebble is 20, Domino 40 and Knickknack 60
    inference; move the game to the "no verified rulebook" table instead.
 
 A real play test with the physical game, and a look at each mark beside its title in
-both themes, are human checks; they are listed in `ROADMAP.md` §7 and are not claimed
-here.
+both themes, are human checks that are still outstanding; they are not claimed here.

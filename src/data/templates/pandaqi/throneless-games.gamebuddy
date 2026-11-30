@@ -12,19 +12,22 @@ license: CC-BY-SA-4.0
 format: 1
 
 [setup]
-- Pick one of the four games: Smallseat, Queenseat, Kingseat or Kaizerseat, and print its Princes
-- Choose at least as many Princes as players; add all their cards, shuffle, and deal the deck equally
-- Put any leftover cards faceup in the Tell, and choose the Kingseat position
-- Trade two cards to the right, two to the left, then set one card aside as your secret Loyalty
-- Keep a facedown Tell for winning votes and a faceup Discard
+- Pick Smallseat (Animals), Queenseat (Princesses), Kingseat (Princes) or Kaizerseat (Seekers), and print its cards
+- Smallseat: pick one Animal per player, choose a Teller who starts without cards, and deal the deck to the Candidates; leftovers go to the Teller
+- Queenseat: pick one Princess per player, deal the deck, and choose the Queenseat
+- Kingseat: choose at least as many Princes as players, deal equally and add shown leftovers to the Tell, trade two cards each way and set one aside as Loyalty
+- Kaizerseat: choose one Seeker per player, deal, set one card aside as Loyalty, and draw a Thronecard
+- Kingseat and Kaizerseat: keep a facedown Tell for winning votes and a faceup Discard
 
 [rules]
-Four games built on one shared vote: everyone secretly backs a Prince while swapping seats to control the count.
-- Each round, first give one card to your neighbour; the direction alternates left and right
-- Then everyone secretly picks a vote card and reveals together
-- The Prince with the most votes wins the round; a tie goes to the Prince closest to the Kingseat clockwise
-- Winning cards go to the Tell; every other player either uses their card's action or swaps seats and one hand card
-- The game ends when all hands are empty; reveal the Tell and count the votes
-- The Prince with the most votes wins, and every player whose secret Loyalty matches that Prince also wins
-- Smallseat is the simplest, Queenseat adds a throne card, Kingseat is the middle game, Kaizerseat the longest
-- Each game has its own Princes and twists; read that game's rulebook
+Four games built on one shared vote: back a character, count the votes, and swap seats to change who holds the throne.
+- Kingseat: each round, give one card to your neighbour (the direction alternates), then everyone secretly votes
+- Kingseat: the Prince with the most votes wins; a tie goes to the Prince closest to the Kingseat clockwise
+- Kingseat: winning cards go to the Tell; every other player uses their card's action or swaps seats and one hand card
+- Kingseat: when all hands are empty, the Prince with the most votes wins, and every matching secret Loyalty also wins
+- Smallseat: the Teller starts without cards and calls one Animal; the game ends when no Candidate can vote
+- Smallseat: the most common Animal in the Teller's secret cards wins; if it is the called Animal the Teller wins alone, otherwise matching final cards win
+- Queenseat: whoever sits on the Queenseat when nobody can vote wins
+- Kaizerseat: the longest game; the Seeker with the most votes wins, and matching Loyalties also win
+- Smallseat is the simplest; Kaizerseat is the longest and most strategic
+- Each game has its own characters and twists; read that game's rulebook

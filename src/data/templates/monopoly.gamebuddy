@@ -21,7 +21,7 @@ format: 1
 Buy, trade and charge rent until one player is left solvent.
 - Every player starts at 1500; add salary and rent, subtract purchases and fines
 - The houses and hotels counter tracks what is left in the bank
-- Highest cash is a useful tie-breaker if you stop early
+- If you stop early, the highest total assets wins
 
 [tool score]
 mode: ledger

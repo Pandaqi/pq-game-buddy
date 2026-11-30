@@ -13,6 +13,8 @@ const zh: Dict = {
   'app.unmute': '取消静音',
   'app.settings': '设置',
   'app.close-settings': '关闭设置',
+  'app.show-header': '显示顶部栏',
+  'app.hide-header': '隐藏顶部栏',
   'app.language': '语言',
   'app.dismiss': '关闭',
   'app.close': '关闭',
@@ -47,7 +49,7 @@ const zh: Dict = {
 
   'home.title-1': '游戏之夜，',
   'home.title-2': '井井有条。',
-  'home.kicker': '本地、免费、不啰嗦的游戏帮手。',
+  'home.kicker': '离线。保存在本机。',
   'home.lede': '为你手上的游戏准备的计时器、骰子、记分表和模板。',
   'home.continue': '从上次的地方继续',
   'home.tools': '工具',
@@ -467,6 +469,12 @@ const zh: Dict = {
   'editor.mode-tool': '工具文件',
   'editor.install': '安装这个工具',
   'home.yours': '你的',
+
+  // Data that arrives on demand; the home tile says so.
+  "home.extra-data": "额外数据",
+  "home.needs-online": "需要联网",
+  "selftest.data": "已加载词典：{count}",
+  "selftest.data-note": "（已声明的数据，不是故障）",
 };
 
 export default zh;

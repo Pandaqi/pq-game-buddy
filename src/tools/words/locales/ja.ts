@@ -64,6 +64,19 @@ const ja = {
   'note-matches': '{count}語が合う',
   'note-anagrams': 'アナグラム{count}',
   'note-rack': '手持ちから{count}語',
+
+  // Data that arrives on demand; the home tile says so.
+  "theme": "テーマ",
+  "all-themes": "すべてのテーマ",
+  "level": "難易度",
+  "level-easy": "やさしい",
+  "level-medium": "ふつう",
+  "level-hard": "むずかしい",
+  "loading": "{pack}を読み込み中…",
+  "offline-list": "完全な辞書は読み込まれていません。これは短いリストです。オンライン版では接続時にすべての単語を読み込みます。",
+  "lazy-note": "完全な辞書はオンライン時に読み込まれます。短いリストはオフラインでも使えます。",
+  "undo-theme": "単語のテーマ",
+  "undo-level": "難易度",
 };
 
 export default ja;

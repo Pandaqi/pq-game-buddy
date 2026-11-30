@@ -14,3 +14,7 @@ if (typeof globalThis.document === 'undefined') {
   GlobalRegistrator.register({ url: 'http://localhost/' });
 }
 
+// A test uses the core word list: the full dictionaries live beside a hosted build,
+// and no test should wait on a request that can never answer locally.
+if (typeof globalThis.document !== 'undefined') document.body.dataset.offline = '1';
+

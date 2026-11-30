@@ -61,6 +61,19 @@ const id = {
   'note-matches': '{count} kata cocok',
   'note-anagrams': '{count} anagram',
   'note-rack': '{count} kata dari rack',
+
+  // Data that arrives on demand; the home tile says so.
+  "theme": "Tema",
+  "all-themes": "Semua tema",
+  "level": "Kesulitan",
+  "level-easy": "Mudah",
+  "level-medium": "Sedang",
+  "level-hard": "Sulit",
+  "loading": "Memuat {pack}…",
+  "offline-list": "Kamus lengkap belum dimuat; ini daftar pendek. Versi online memuat semua kata saat kamu terhubung.",
+  "lazy-note": "Kamus lengkap dimuat saat online. Daftar pendek tetap bekerja offline.",
+  "undo-theme": "tema kata",
+  "undo-level": "kesulitan",
 };
 
 export default id;

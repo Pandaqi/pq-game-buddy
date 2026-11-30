@@ -10,6 +10,8 @@ const de: Dict = {
   'app.unmute': 'Ton an',
   'app.settings': 'Einstellungen',
   'app.close-settings': 'Einstellungen schließen',
+  'app.show-header': 'Kopfleiste zeigen',
+  'app.hide-header': 'Kopfleiste ausblenden',
   'app.language': 'Sprache',
   'app.dismiss': 'Schließen',
   'app.close': 'Schließen',
@@ -47,7 +49,7 @@ const de: Dict = {
 
   'home.title-1': 'Spieleabend,',
   'home.title-2': 'geregelt.',
-  'home.kicker': 'Lokal, kostenlos, ohne Schnickschnack.',
+  'home.kicker': 'Offline. Auf diesem Gerät gespeichert.',
   'home.lede': 'Timer, Würfel, Blockblätter und Vorlagen für die Spiele, die du hast.',
   'home.continue': 'Weitermachen, wo du aufgehört hast',
   'home.tools': 'Werkzeuge',
@@ -491,6 +493,12 @@ const de: Dict = {
   'editor.mode-tool': 'Werkzeugdatei',
   'editor.install': 'Dieses Werkzeug installieren',
   'home.yours': 'Deins',
+
+  // Data that arrives on demand; the home tile says so.
+  "home.extra-data": "Zusatzdaten",
+  "home.needs-online": "Internet nötig",
+  "selftest.data": "Wörterbücher geladen: {count}",
+  "selftest.data-note": "(angekündigte Daten, kein Fehler)",
 };
 
 export default de;

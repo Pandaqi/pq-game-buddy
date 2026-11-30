@@ -19,7 +19,7 @@ format: 1
 
 [rules]
 Communicate a secret word using only a set of sliders, while the table guesses.
-- On your turn, first change the sliders; use a sideways facedown card to mark where your word ranks
+- On your turn, draw a secret word and replace one or more sliders (never all); use a sideways facedown card to mark where your word ranks
 - Then start the timer and communicate using only the sliders; no words, gestures or other hints
 - Anyone may guess or ask questions during the turn
 - A correct guess scores 5 points; if time runs out, the turn scores 0

@@ -1,4 +1,4 @@
-# death-by-digits.gamebuddy — find the numbers nobody is holding
+# death-by-digits.gamebuddy — find the three cards in the Murder
 
 [game]
 name: Death by Digits
@@ -18,9 +18,9 @@ format: 1
 - Leave the rest facedown as shared Evidence
 
 [rules]
-Be a math detective and name the three numbers that are in nobody's hand.
+Be a math detective and name the three numbers in the Murder.
 - On your turn, either guess another player's highest or lowest card, or play a combo to the Evidence
-- A single card steals 3 random cards unless someone shows the same number to stop it
+- A single card steals 3 random cards; anyone holding the same number may say Stop before you choose victims
 - Two cards that add or subtract to the Midnumber (half the top number, rounded) take 2 from the Evidence
 - Three of a kind lets you look at one Murder card
 - At the end of your turn you may name the three Murder numbers; a correct answer wins at once, a wrong one puts you out

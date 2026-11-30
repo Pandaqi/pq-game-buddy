@@ -21,7 +21,7 @@ format: 1
 Draw one card, play one card, knock players out until one is left.
 - Each card has a number and an effect; guards guess a card
 - The last player in the round wins a token of affection
-- Play until someone has four tokens
+- Play to four tokens at four players, five at three, seven at two
 - Add a point per round win here
 
 [tool score]

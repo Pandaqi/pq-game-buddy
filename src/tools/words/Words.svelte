@@ -2,7 +2,7 @@
   import { t } from '../../core/i18n.svelte';
   import type { ToolContext } from '../../core/registry';
   import { WORD_LANGS, cachedPack, packName, type WordLang } from '../../data/words/packs';
-  import { WORD_MODES, type WordMode } from './logic';
+  import { WORD_LEVELS, WORD_MODES, type WordLevel, type WordMode } from './logic';
   import type { WordsInstance } from './tool.svelte';
 
   let { ctx, instance }: { ctx: ToolContext; instance: WordsInstance } = $props();
@@ -10,6 +10,15 @@
   // The pack is a chunk of its own: the frame draws now, the count arrives with it.
   // `ready` is read here so the derived value recomputes when the chunk lands.
   const pack = $derived(data.ready ? cachedPack(data.lang) : undefined);
+  const themes = $derived(
+    pack ? Object.entries(pack.themes).sort((a, b) => a[1].localeCompare(b[1])) : [],
+  );
+
+  const LEVEL_LABELS = $derived<Record<WordLevel, string>>({
+    easy: t('words.level-easy'),
+    medium: t('words.level-medium'),
+    hard: t('words.level-hard'),
+  });
 
   const MODE_LABELS = $derived<Record<WordMode, string>>({
     check: t('words.mode-check'),
@@ -41,6 +50,36 @@
     {#if pack}
       <p class="dim small">{t('words.pack-line', { count: pack.words.length, license: pack.license })}</p>
     {/if}
+  </div>
+
+  {#if !data.ready}
+    <p class="dim small">{t('words.loading', { pack: packName(data.lang) })}</p>
+  {:else if pack && !pack.live}
+    <p class="dim small">{t('words.offline-list')}</p>
+  {:else if pack?.live}
+    <p class="dim small">{t('words.lazy-note')}</p>
+  {/if}
+
+  <div class="data-row">
+    {#if themes.length}
+      <label class="field">
+        <span>{t('words.theme')}</span>
+        <select value={data.theme} onchange={(event) => instance.setTheme((event.currentTarget as HTMLSelectElement).value)}>
+          <option value="">{t('words.all-themes')}</option>
+          {#each themes as [id, label] (id)}
+            <option value={id}>{label}</option>
+          {/each}
+        </select>
+      </label>
+    {/if}
+    <label class="field">
+      <span>{t('words.level')}</span>
+      <select value={data.level} onchange={(event) => instance.setLevel((event.currentTarget as HTMLSelectElement).value as WordLevel)}>
+        {#each WORD_LEVELS as level (level)}
+          <option value={level}>{LEVEL_LABELS[level]}</option>
+        {/each}
+      </select>
+    </label>
   </div>
 
   <div class="modes" role="group" aria-label={t('words.word-tool')}>
@@ -212,7 +251,8 @@
   .verdict.bad {
     background: var(--danger-soft);
   }
-  .filters {
+  .filters,
+  .data-row {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
     gap: var(--space-2);

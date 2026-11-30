@@ -64,6 +64,19 @@ const pl = {
   'note-matches': 'słów pasuje: {count}',
   'note-anagrams': 'anagramów: {count}',
   'note-rack': 'słów ze stojaka: {count}',
+
+  // Data that arrives on demand; the home tile says so.
+  "theme": "Temat",
+  "all-themes": "Wszystkie tematy",
+  "level": "Poziom trudności",
+  "level-easy": "Łatwy",
+  "level-medium": "Średni",
+  "level-hard": "Trudny",
+  "loading": "Wczytywanie {pack}…",
+  "offline-list": "Pełny słownik nie został wczytany; to krótka lista. Wersja online wczytuje wszystkie słowa, gdy jest połączenie.",
+  "lazy-note": "Pełny słownik wczytuje się online. Krótka lista działa offline.",
+  "undo-theme": "temat słów",
+  "undo-level": "poziom trudności",
 };
 
 export default pl;
