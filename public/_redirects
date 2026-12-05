@@ -1,0 +1,7 @@
+# This app now lives at the root of buddy.pandaqi.com, not under pandaqi.com/game-buddy/.
+# The app uses relative paths, so nothing here depends on the prefix; this rule only catches a
+# URL that still carries it (an old share, a link copied from a page before the move) instead of
+# answering 404. pandaqi.com/game-buddy/* sends visitors here in the first place.
+/game-buddy      /  301
+/game-buddy/     /  301
+/game-buddy/*    /:splat  301

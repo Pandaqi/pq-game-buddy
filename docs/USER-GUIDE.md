@@ -4,7 +4,7 @@ Game Buddy is a set of small tools for the game in front of you: a timer, a scor
 
 There are two ways to use it:
 
-- **Hosted:** open [pandaqi.com/game-buddy](https://pandaqi.com/game-buddy/) and play.
+- **Hosted:** open [buddy.pandaqi.com](https://buddy.pandaqi.com/) and play.
 - **Offline:** download `pq-game-buddy.html` and double-click it. The whole app is in that one file.
 
 ## Start a game

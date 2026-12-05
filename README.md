@@ -2,8 +2,8 @@
 
 Small tools for game night: timers, dice, scorepads, secret roles, brackets, and 86 game templates. It runs in the browser, works offline, saves on your device, and needs no account.
 
-- **Hosted:** [pandaqi.com/game-buddy](https://pandaqi.com/game-buddy/)
-- **Offline:** download [pq-game-buddy.html](https://pandaqi.com/game-buddy/pq-game-buddy.html) and open it. The whole app is in that one file.
+- **Hosted:** [buddy.pandaqi.com](https://buddy.pandaqi.com/)
+- **Offline:** download [pq-game-buddy.html](https://buddy.pandaqi.com/pq-game-buddy.html) and open it. The whole app is in that one file.
 - **npm:** `npm install @pandaqi/pq-game-buddy`, then `npx pq-game-buddy` to open the offline file.
 
 ## What is in it
@@ -39,8 +39,8 @@ There is also a **play log** (search, win rates, CSV/JSON export), **display mod
 
 Each template carries its own settings, a short rules summary in original words, a setup checklist and a source link. The rules are ours; no rulebook text is copied. Game names are used descriptively, and the project is not affiliated with any publisher.
 
-- [Template gallery](https://pandaqi.com/game-buddy/#/templates)
-- [Template catalogue](https://pandaqi.com/game-buddy/templates.json)
+- [Template gallery](https://buddy.pandaqi.com/#/templates)
+- [Template catalogue](https://buddy.pandaqi.com/templates.json)
 - [The `.gamebuddy` format](docs/TEMPLATE-FORMAT.md)
 
 ## Languages

@@ -18,7 +18,7 @@ const dist = join(root, 'dist');
 const sizeFile = join(dist, 'size.json');
 const shellFile = join(root, 'index.html');
 /** Where the site build lives: the canonical URL every generated page declares. */
-const SITE_ORIGIN = (process.env.PQGB_ORIGIN ?? 'https://pandaqi.com/game-buddy').replace(/\/$/, '');
+const SITE_ORIGIN = (process.env.PQGB_ORIGIN ?? 'https://buddy.pandaqi.com').replace(/\/$/, '');
 /** The one social card, at the site root beside the icon: 1200 × 630, the size cards ask for. */
 const OG_IMAGE = `${SITE_ORIGIN}/og.jpg`;
 /** The front page's own words: what the app is, in the order a stranger asks. */
@@ -641,7 +641,7 @@ function templateManifest(catalogue: TemplateSummary[]): string {
     name: template.name,
     players: template.players,
     time: template.time,
-    url: `/game-buddy/template/${template.id}/`,
+    url: `https://buddy.pandaqi.com/template/${template.id}/`,
   }));
   return `${JSON.stringify({ format: 1, templates }, null, 2)}\n`;
 }

@@ -1,6 +1,6 @@
 # Releasing
 
-One source builds three artifacts: the hosted app, a page-per-tool site build, and one self-contained offline file. The npm package ships the built app. CI runs the gate, cuts GitHub releases and publishes npm; pandaqi.com is the owner's step.
+One source builds three artifacts: the hosted app, a page-per-tool site build, and one self-contained offline file. The npm package ships the built app. CI runs the gate, cuts GitHub releases and publishes npm; Cloudflare Pages builds the hosted app on every push to `main` and serves it at buddy.pandaqi.com.
 
 ## 1. Build and check
 
@@ -92,15 +92,18 @@ Open `dist/pq-game-buddy.html` directly from disk:
 
 Repeat in a private window to prove nothing depends on old storage.
 
-## 6. Publish to pandaqi.com
+## 6. Publish to buddy.pandaqi.com
 
-1. Copy `dist/` into the `tools` folder at pandaqi.com.
-2. Keep redirects for the old URLs: `/tools/timer/`, `/tools/dictionary/`, `/tools/randomness/`, `/tools/categorizer/` point at the matching `#/tool/<id>` route.
-3. Check the live site over HTTPS: home, one tool, one template, one download.
-4. Install the hosted build, open it once online, then go offline and reopen it. Home and the last-used tool must load. Reload while online and confirm the version in Settings changes, proving the worker is network-first.
-5. Check the About panel credits the data sources and shows the right version.
-6. Confirm the download link serves `pq-game-buddy.html` with a sensible filename.
-7. Open `/game-buddy/sitemap.xml` and one template page. Every URL must answer, and the canonical URL must be the deployed origin. Submit the sitemap once.
+The app is its own Cloudflare Pages project (`pandaqi-game-buddy`), connected to this repository. A push to `main` runs `bun run build:site` and publishes `dist/`; there is no copy step into pandaqi.com any more. The build command, output directory and `NODE_VERSION` live in the Pages project settings, not in this repository.
+
+1. Push to `main`, then check the deployment under Workers & Pages → `pandaqi-game-buddy`. A failed build shows its log there; a passing one is already live.
+2. The canonical origin is `https://buddy.pandaqi.com`: `SITE_ORIGIN` in `scripts/build.ts` writes it into every page head and into `dist/sitemap.xml`. Set `PQGB_ORIGIN` only to build for a preview host.
+3. Old links keep working: `pandaqi.com/game-buddy/*` redirects to this origin, and `public/_redirects` sends a `/game-buddy/…` path on this origin to the same page without the prefix.
+4. Check the live site over HTTPS: home, one tool, one template, one download.
+5. Install the hosted build, open it once online, then go offline and reopen it. Home and the last-used tool must load. Reload while online and confirm the version in Settings changes, proving the worker is network-first.
+6. Check the About panel credits the data sources and shows the right version.
+7. Confirm the download link serves `pq-game-buddy.html` with a sensible filename.
+8. Open `https://buddy.pandaqi.com/sitemap.xml` and one template page. Every URL must answer, and the canonical URL must be the deployed origin. Submit the sitemap once.
 
 ## 7. Checks a person must do
 

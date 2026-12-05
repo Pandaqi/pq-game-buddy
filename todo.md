@@ -11,3 +11,5 @@ cd <directory>
 bunx npm login
 bun publish
 ```
+
+UPDATE: release.yml does all the rest automatically now (tag version, GitHub release, npm release, etc)

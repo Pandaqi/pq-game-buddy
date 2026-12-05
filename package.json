@@ -5,7 +5,7 @@
   "description": "Offline tools for game night: timers, dice, scorepads, roles and 86 game templates.",
   "license": "MIT",
   "author": "Tiamo (Pandaqi) — https://pandaqi.com/",
-  "homepage": "https://pandaqi.com/game-buddy/",
+  "homepage": "https://buddy.pandaqi.com/",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Pandaqi/pq-game-buddy.git"
