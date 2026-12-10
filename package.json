@@ -1,6 +1,6 @@
 {
   "name": "@pandaqi/pq-game-buddy",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "type": "module",
   "description": "Offline tools for game night: timers, dice, scorepads, roles and 86 game templates.",
   "license": "MIT",
