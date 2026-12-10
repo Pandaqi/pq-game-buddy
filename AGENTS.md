@@ -6,19 +6,20 @@ Working rules for **pq-game-buddy**: an offline game-night toolkit that builds i
 
 | Need | Read |
 |------|------|
-| Invariants, layers, storage, build | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
-| `.gamebuddy` template format (frozen v1) | [docs/TEMPLATE-FORMAT.md](docs/TEMPLATE-FORMAT.md) |
-| `.gamebuddy-theme` keys | [docs/THEME-FORMAT.md](docs/THEME-FORMAT.md) |
-| `.gamebuddy-tool` format | [docs/PLUGIN-FORMAT.md](docs/PLUGIN-FORMAT.md) |
-| Add or change a tool | [docs/TOOL-AUTHORING.md](docs/TOOL-AUTHORING.md) |
-| Add a language | [docs/LANGUAGES.md](docs/LANGUAGES.md) |
-| Using the app, template errors, limits | [docs/USER-GUIDE.md](docs/USER-GUIDE.md) |
-| Contributing a template | [docs/COMMUNITY.md](docs/COMMUNITY.md) |
-| Tokens, type, marks, motion | [docs/STYLE.md](docs/STYLE.md) |
-| Accessibility rules and checks | [docs/ACCESSIBILITY.md](docs/ACCESSIBILITY.md) |
-| Data sources and licences | [docs/LICENSES.md](docs/LICENSES.md) |
-| Word dictionaries | [docs/WORD-DATA.md](docs/WORD-DATA.md) |
-| Versioning, npm, release steps | [docs/RELEASING.md](docs/RELEASING.md) |
+| Invariants, layers, storage, build | [docs/reference/architecture.md](docs/reference/architecture.md) |
+| `.gamebuddy` template format (frozen v1) | [docs/reference/template-format.md](docs/reference/template-format.md) |
+| `.gamebuddy-theme` keys | [docs/reference/theme-format.md](docs/reference/theme-format.md) |
+| `.gamebuddy-tool` format | [docs/reference/tool-file-format.md](docs/reference/tool-file-format.md) |
+| Add or change a tool | [docs/reference/tool-authoring.md](docs/reference/tool-authoring.md) |
+| Add a language | [docs/reference/languages.md](docs/reference/languages.md) |
+| Every tool and its settings | [docs/reference/tools.md](docs/reference/tools.md) |
+| Using the app, template errors, limits | [docs/start/when-something-breaks.md](docs/start/when-something-breaks.md) |
+| Contributing a template | [docs/reference/contributing.md](docs/reference/contributing.md) |
+| Tokens, type, marks, motion | [docs/reference/style.md](docs/reference/style.md) |
+| Accessibility rules and checks | [docs/reference/accessibility.md](docs/reference/accessibility.md) |
+| Data sources and licences | [docs/reference/licensing.md](docs/reference/licensing.md) |
+| Word dictionaries | [docs/reference/word-data.md](docs/reference/word-data.md) |
+| Versioning, npm, release steps | [docs/reference/releasing.md](docs/reference/releasing.md) |
 
 If code and docs disagree, fix the doc in the same change.
 
@@ -35,19 +36,23 @@ bun run build:single # only dist/index.html, everything embedded
 bun run size         # check dist/size.json against the budgets
 bun run audit:layout # headless Chrome, every screen at 320-1280 px
 bun run lint:templates
+bun run docs:dev     # the docs site with hot reload
+bun run docs:build   # the built docs in docs/.vitepress/dist
 ```
 
 `bun run check` is the gate. Never merge with it red and never raise a budget to make it pass. There are no snapshot tests by design; do not add `--update-snapshots` shortcuts.
 
+The docs are a VitePress site under `docs/`. `.github/workflows/docs.yml` publishes them to GitHub Pages on a push to `main` that touches `docs/`. A docs-only change needs no version bump and starts no release. Every page is written for a player first and a programmer last, so keep the reference material in `docs/reference/`.
+
 ## Versioning and releases
 
-Bump `version` in `package.json` in the same commit as the work, then run `bun run gen` so `src/core/version.generated.ts` follows. Semantic versioning:
+Do not bump `version` in your own commit: the release workflow bumps it and runs `bun run gen` so `src/core/version.generated.ts` follows. Semantic versioning:
 
 - **patch:** a fix that adds no surface;
 - **minor:** a tool, template, language, screen, file format or setting;
 - **major:** a break in the template format, a saved session's shape or a route.
 
-`.github/workflows/release.yml` runs `bun run check` on every push to `main` that changes something other than prose, then cuts a GitHub Release and publishes npm if the version is new. A change without a bump is not released. pandaqi.com is the owner's step; see [docs/RELEASING.md](docs/RELEASING.md).
+`.github/workflows/release.yml` releases only when you start it by hand: **Actions → Release → Run workflow**, then pick `patch`, `minor` or `major`. A push to `main` publishes nothing. The run bumps the version, builds the three downloads, tags the commit, publishes npm and opens the GitHub Release. pandaqi.com is the owner's step; see [docs/reference/releasing.md](docs/reference/releasing.md).
 
 ## Non-negotiables
 
@@ -57,7 +62,7 @@ Bump `version` in `package.json` in the same commit as the work, then run `bun r
 4. **Core knows no tools, tools know no tools.** They talk through `ToolContext` and the session, so any tool folder can be deleted without breaking another.
 5. **Budgets are gates.** First visit ≤ 150 KB gzipped, core ≤ 45 KB, one chunk ≤ 24 KB, all deferred chunks ≤ 250 KB. A tool is one chunk loaded on demand. The single-file build has no ceiling. Do not raise a budget without a written reason and arithmetic.
 6. **Every change is undoable and saved.** Tool settings go through an action that calls `ctx.undo.push()`; views only bind drafts. `load()` never throws on junk.
-7. **Accessibility is not a later pass.** 48 px targets, labels, a keyboard path, no colour-only meaning. Every sound has a visual twin. Read [docs/ACCESSIBILITY.md](docs/ACCESSIBILITY.md).
+7. **Accessibility is not a later pass.** 48 px targets, labels, a keyboard path, no colour-only meaning. Every sound has a visual twin. Read [docs/reference/accessibility.md](docs/reference/accessibility.md).
 
 ## Code conventions
 

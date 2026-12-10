@@ -29,7 +29,7 @@
   "files": [
     "bin",
     "dist",
-    "docs/*.md",
+    "docs/**/*.md",
     "AGENTS.md",
     "LICENSE"
   ],
@@ -53,7 +53,10 @@
     "size": "bun ./scripts/build.ts --size-only",
     "audit:layout": "bun ./scripts/audit-layout.ts",
     "prepack": "bun run build",
-    "check": "bun run scripts/gen-manifest.ts --check && bun run typecheck && bun test && bun run lint:templates && bun run build"
+    "check": "bun run scripts/gen-manifest.ts --check && bun run typecheck && bun test && bun run lint:templates && bun run build",
+    "docs:dev": "vitepress dev docs",
+    "docs:build": "vitepress build docs",
+    "docs:preview": "vitepress preview docs"
   },
   "devDependencies": {
     "@happy-dom/global-registrator": "^15.11.7",
@@ -62,6 +65,7 @@
     "subset-font": "^2.9.0",
     "svelte": "^5.20.0",
     "svelte-check": "^4.1.4",
-    "typescript": "^5.7.3"
+    "typescript": "^5.7.3",
+    "vitepress": "^1.6.4"
   }
 }

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://pandaqi.github.io/pq-game-buddy/sitemap.xml

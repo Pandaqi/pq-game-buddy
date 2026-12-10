@@ -1,5 +1,7 @@
 # Adding a tool
 
+> For people adding a tool to the source. It needs TypeScript, Svelte and the repository running locally.
+
 A tool is one self-contained folder in `src/tools/<id>/`. Dropping the folder in is enough: `bun run gen` picks it up and it appears on the home screen.
 
 ## Files
@@ -24,7 +26,7 @@ src/tools/<id>/
 
 ## Words and styles
 
-Player-facing text goes through `t()` from `core/i18n.svelte`. A tool keeps its strings in `locales/<lang>.ts` and registers English at module scope with `registerToolStrings('<id>', en)`, so the words travel in the tool's chunk. English is a chunk like any other: a build that leaves it out ships no English words. Logic that prints without a view imports `translate()` from plain `core/i18n.ts`. Write keys as `<name>`; the runtime namespaces them to `<toolId>.<name>`. `title` and `blurb` belong there too, with the manifest as the fallback. `bun run gen` gathers non-English locales into one chunk per language, and `tests/i18n.test.ts` fails on a missing key.
+Player-facing text goes through `t()` from `core/i18n.svelte`. A tool keeps its strings in `locales/<lang>.ts` and registers English at module scope with `registerToolStrings('<id>', en)`, so the words travel in the tool's chunk. English is a chunk like any other: a build that leaves it out ships no English words. Logic that prints without a view imports `translate()` from plain `core/i18n.ts`. Write keys as `<name>`. The runtime namespaces them to `<toolId>.<name>`. `title` and `blurb` belong there too, with the manifest as the fallback. `bun run gen` gathers non-English locales into one chunk per language, and `tests/i18n.test.ts` fails on a missing key.
 
 Styles stay in the view's `<style>` block. Views compile with `css: 'injected'`, so the rules travel inside the chunk. Shared look and feel belongs in `core/styles/` or a `core/ui/` primitive, not copied into a tool.
 
@@ -39,13 +41,13 @@ component: Component<{ ctx: ToolContext; instance: ToolInstance<TState> }>
 
 - `data`: a `$state` object the view binds to.
 - `state()`: plain JSON clone (`JSON.parse(JSON.stringify(data))`).
-- `load(state)`: tolerant; unknown junk must not throw, missing fields default.
+- `load(state)`: tolerant. Unknown junk must not throw, missing fields default.
 - `presetFromState()`: settings back into template keys.
 - `summary()`: plain-text export.
 - `results()`: optional final standings, best first (`{ name, score? }[]`). Return `[]` when the tool has no score.
 - `commands`: optional named actions for scripts and the overlay.
 
-Route every settings change through an action that pushes undo. A view that writes `data.someSetting = x` escapes undo. Svelte only binds drafts; the action validates, pushes and assigns. When one sheet saves several actions, wrap them in `ctx.undo.batch('label', () => { … })` so one undo restores the sheet.
+Route every settings change through an action that pushes undo. A view that writes `data.someSetting = x` escapes undo. Svelte only binds drafts. The action validates, pushes and assigns. When one sheet saves several actions, wrap them in `ctx.undo.batch('label', () => { … })` so one undo restores the sheet.
 
 Persist nothing yourself: the session store saves on its own.
 
@@ -54,21 +56,21 @@ A tool that keeps its own copy of the table takes it from `toolSeats(ctx.session
 ## Checklist
 
 - [ ] Opens in a usable state with no configuration.
-- [ ] One visually dominant action per screen; everything else quiet.
+- [ ] One visually dominant action per screen. Everything else quiet.
 - [ ] Every setting has a default, a control, a save path and a template key.
 - [ ] `ctx.undo.push(label, coalesceKey)` before each state change.
 - [ ] Keyboard reachable, visible focus, labels, 48 px targets.
-- [ ] No colour-only meaning; numbers always written out.
-- [ ] Reduced motion respected; every sound has a visual twin.
+- [ ] No colour-only meaning. Numbers always written out.
+- [ ] Reduced motion respected. Every sound has a visual twin.
 - [ ] Empty state, error state, help blurb.
 - [ ] `example.gamebuddy` parses and round-trips.
 - [ ] `bun test` covers the logic, the actions (including undo) and mounts the component.
 - [ ] Styles live in the view's `<style>` block.
 - [ ] Settings, modes and editor changes go through actions, never direct writes.
-- [ ] Hidden information uses `core/ui/PassThePhone.svelte`; a secret is covered by default and never survives a change of holder. Give the cover an `oncancel` (and `onnext` where useful).
+- [ ] Hidden information uses `core/ui/PassThePhone.svelte`. A secret is covered by default and never survives a change of holder. Give the cover an `oncancel` (and `onnext` where useful).
 - [ ] `results()` returns standings when the tool can decide a winner.
-- [ ] No `setInterval`/`requestAnimationFrame`; use `ctx.clock`.
-- [ ] No `fetch` unless `meta.data` is `lazy` or `online`; a `lazy` tool keeps a fallback.
+- [ ] No `setInterval`/`requestAnimationFrame`. Use `ctx.clock`.
+- [ ] No `fetch` unless `meta.data` is `lazy` or `online`. A `lazy` tool keeps a fallback.
 - [ ] Under 24 KB gzipped as one chunk.
 - [ ] No visible English left in the markup.
 - [ ] `bun run gen && bun run check` passes, including `tests/tool-contract.test.ts`.

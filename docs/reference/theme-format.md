@@ -1,6 +1,8 @@
 # The `.gamebuddy-theme` format
 
-A theme is a small text file the player owns. It is read on the device, applied as CSS custom properties, and never fetched. The tokens it writes are the ones in `src/core/styles/tokens.css`, described in [STYLE.md](STYLE.md).
+> For people writing a theme file. The gentle version of this page is [Themes](../advanced/themes.md).
+
+A theme is a small text file the player owns. It is read on the device, applied as CSS custom properties, and never fetched. The tokens it writes are the ones in `src/core/styles/tokens.css`, described in [Style](./style.md).
 
 A theme changes colour, shape and type only. It cannot add CSS rules, load a file or reach the network: every value is validated against a fixed list of tokens.
 
@@ -27,10 +29,10 @@ hide-chrome: sound, settings
 
 ## Grammar
 
-- One `key: value` pair per line; `key = value` also works. Blank lines are skipped.
+- One `key: value` pair per line. `key = value` also works. Blank lines are skipped.
 - `#` starts a whole-line comment. There are no inline comments, so `#fdf6e3` stays a colour.
 - Keys are case-insensitive. A repeated key warns and the last one wins.
-- An unknown key warns and is ignored; a value that does not validate is an error with its line number and is left out. Everything else still applies.
+- An unknown key warns and is ignored. A value that does not validate is an error with its line number and is left out. Everything else still applies.
 
 ## Keys
 
@@ -60,12 +62,12 @@ A light value applies in both themes unless you set a `dark-…` value. Values a
 
 ## Using a theme
 
-Settings → **Theme file**: paste the text or choose the file, then **Use this theme**. It is stored with the other settings on the device, applies immediately, and **Remove theme** returns to the built-in lantern table. A theme is not part of a game, a template or an export; it is device taste, like light and dark.
+Settings → **Theme file**: paste the text or choose the file, then **Use this theme**. It is stored with the other settings on the device, applies immediately, and **Remove theme** returns to the built-in lantern table. A theme is not part of a game, a template or an export. It is device taste, like light and dark.
 
 ## Author checklist
 
-1. Start from the token table in [STYLE.md](STYLE.md); change as few tokens as you can.
-2. Keep text on each surface at 4.5:1 and UI edges at 3:1 in both modes; check with a contrast tool.
+1. Start from the token table in [Style](./style.md). Change as few tokens as you can.
+2. Keep text on each surface at 4.5:1 and UI edges at 3:1 in both modes. Check with a contrast tool.
 3. Set `dark-` values for anything you change, or dark mode keeps the new colour and may lose its contrast.
 4. Paste it into Settings and visit home, a session, the gallery and the play log.
 5. Check table mode, print and 320 px width.

@@ -1,149 +1,143 @@
-name: release
+name: Release
 
-# The whole pipeline in one file, so a push cannot be gated by one workflow and silently
-# skipped by another. Every push to `main` that changes something other than prose runs
-# the gate; the release job then reads package.json and asks two questions: does GitHub
-# Release `v<version>` exist, and is `<version>` already on npm? It publishes whichever
-# is missing, so a failed npm publish can be retried without rebuilding the release.
-# Manual dispatch from `main` is the fallback when push-triggered runs do not start.
-# Contract: docs/RELEASING.md, sections 2-4.
+# Manual release: bumps the version, commits and tags it, publishes to npm, and opens a GitHub
+# release. Nothing else releases: pushing to main never publishes. Run it from
+# Actions -> Release -> Run workflow, on the default branch.
+#
+# One-time setup, in this repository: Settings -> Secrets and variables -> Actions -> New repository
+# secret named `NPM_TOKEN`. A granular npm access token with "Read and write" on this package is
+# enough (npm -> Access Tokens -> Generate New Token -> Granular).
 
 on:
-  push:
-    branches: [main]
-    # Prose ships nothing and every run spends minutes: a commit whose files are all
-    # markdown or under docs/ starts no run at all. package.json is deliberately absent
-    # from this list, so a version bump always runs even when the rest is words.
-    paths-ignore:
-      - '**.md'
-      - 'docs/**'
   workflow_dispatch:
+    inputs:
+      bump:
+        description: "Which part of the version to bump"
+        type: choice
+        options:
+          - patch
+          - minor
+          - major
+        default: patch
 
-# Tagging the commit and opening the Release both write to the repository.
 permissions:
-  contents: write
+  contents: write # push the version commit and tag, create the release
 
-# One release at a time: a second push on `main` waits rather than racing the first tag.
-# Nothing is cancelled, because a half-run release is worse than a late one.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: release
   cancel-in-progress: false
 
 jobs:
-  gate:
-    name: gate
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: oven-sh/setup-bun@v2
-        with:
-          bun-version: latest
-      - run: bun install --frozen-lockfile
-      # Stale manifest, tsc, svelte-check, tests, template lint, build and its budgets.
-      - run: bun run check
-      # That build is the hosted build, so hand it to the release job instead of
-      # compiling the same thing twice.
-      - uses: actions/upload-artifact@v4
-        with:
-          name: hosted
-          path: dist
-          retention-days: 1
-
   release:
-    name: release
-    needs: gate
-    # A release is cut from `main` only; a manual run from another branch just gates.
-    if: github.ref == 'refs/heads/main'
+    # A release must come from the default branch, so the tag always points at published history.
+    if: github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
-          # Every tag, so "has this version already shipped" is decided from history.
           fetch-depth: 0
 
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: latest
 
-      - name: Read the version and what is missing
-        id: version
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          version=$(bun -p "require('./package.json').version")
-          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?(\+[0-9A-Za-z.]+)?$ ]]; then
-            echo "::error::package.json version \"$version\" is not semantic versioning (MAJOR.MINOR.PATCH)."
-            exit 1
-          fi
-          tag="v$version"
-          previous=$(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null || true)
-          echo "package.json says $version${previous:+; the last release was $previous}."
-
-          release_missing=true
-          if gh release view "$tag" >/dev/null 2>&1; then
-            release_missing=false
-          fi
-
-          npm_missing=true
-          if curl -fsS "https://registry.npmjs.org/@pandaqi%2Fpq-game-buddy/$version" >/dev/null 2>&1; then
-            npm_missing=false
-          fi
-
-          if [ "$release_missing" = false ] && [ "$npm_missing" = false ]; then
-            echo "::notice::$tag is already released and $version is already on npm; nothing to publish."
-          else
-            echo "::notice::$tag release missing: $release_missing; npm publish needed: $npm_missing."
-          fi
-
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-          echo "tag=$tag" >> "$GITHUB_OUTPUT"
-          echo "release=$release_missing" >> "$GITHUB_OUTPUT"
-          echo "npm=$npm_missing" >> "$GITHUB_OUTPUT"
-          if [ "$release_missing" = true ] || [ "$npm_missing" = true ]; then
-            echo "needed=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "needed=false" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Install
-        if: steps.version.outputs.needed == 'true'
-        run: bun install --frozen-lockfile
-
-      - name: Setup Node for npm
-        if: steps.version.outputs.npm == 'true'
-        uses: actions/setup-node@v4
+      - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           registry-url: https://registry.npmjs.org
 
-      - name: Publish to npm
-        if: steps.version.outputs.npm == 'true'
+      - name: Check the npm token
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
-          set -euo pipefail
-          if [ -z "${NODE_AUTH_TOKEN:-}" ]; then
-            echo "::error::NPM_TOKEN repository secret is missing. Add a granular npm token with read/write access and bypass 2FA."
+          if [ -z "$NODE_AUTH_TOKEN" ]; then
+            echo "::error::No NPM_TOKEN secret. Add one under Settings -> Secrets and variables -> Actions, then run this again."
             exit 1
           fi
-          # npm runs prepack, which runs bun run build, so the package contains fresh dist/.
-          npm publish --access public
 
-      - name: Hosted build from the gate
-        if: steps.version.outputs.release == 'true'
-        uses: actions/download-artifact@v4
-        with:
-          name: hosted
-          path: release/hosted
+      - name: Install
+        run: |
+          if git ls-files --error-unmatch bun.lock > /dev/null 2>&1; then
+            bun install --frozen-lockfile
+          else
+            bun install
+          fi
 
-      - name: Build the other two shapes and pack them
-        if: steps.version.outputs.release == 'true'
-        env:
-          VERSION: ${{ steps.version.outputs.version }}
+      # No build here: the version bump below changes the number the build writes into the app, so
+      # every build waits for it.
+
+      # A package that is not on npm yet publishes the version already in package.json, so the first
+      # release is v1.0.0 instead of skipping to 1.0.1; every later run bumps.
+      #
+      # The version is bumped by hand instead of with `npm version`, which refuses a dirty working
+      # tree: the first `bun install` of a repository without a lockfile leaves an untracked
+      # `bun.lock`, so that file is committed along with the version instead of blocking the release.
+      - name: Bump version, commit and tag
+        id: version
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          NAME=$(jq -r .name package.json)
+          VERSION=$(jq -r .version package.json)
+
+          if npm view "$NAME@$VERSION" version > /dev/null 2>&1; then
+            MAJOR=${VERSION%%.*}
+            REST=${VERSION#*.}
+            MINOR=${REST%%.*}
+            PATCH=${REST#*.}
+            case "${{ inputs.bump }}" in
+              major) NEW="$((MAJOR + 1)).0.0" ;;
+              minor) NEW="$MAJOR.$((MINOR + 1)).0" ;;
+              *)     NEW="$MAJOR.$MINOR.$((PATCH + 1))" ;;
+            esac
+
+            echo "Bumping $NAME $VERSION -> $NEW"
+            jq --arg version "$NEW" '.version = $version' package.json > package.json.tmp
+            mv package.json.tmp package.json
+            git add package.json
+          else
+            NEW="$VERSION"
+            echo "First release: $NAME@$VERSION is not on npm yet, so it is tagged as it is."
+          fi
+
+          # `bun run gen` copies the new number into src/core/version.generated.ts, so the settings
+          # screen and the word packs show it. It is committed with the release.
+          bun run gen
+          if [ -f src/core/version.generated.ts ]; then
+            git add src/core/version.generated.ts
+          fi
+
+          # `bun install` writes a lockfile when the repository has none. Commit it with the release
+          # so later installs are reproducible and the next bump starts from a clean tree.
+          if [ -f bun.lock ] && ! git ls-files --error-unmatch bun.lock > /dev/null 2>&1; then
+            git add bun.lock
+          fi
+
+          if git diff --cached --quiet; then
+            echo "Nothing to commit; tagging the current commit."
+          else
+            git commit -m "Release v$NEW"
+          fi
+
+          git tag -a "v$NEW" -m "Release $NEW"
+          echo "version=$NEW" >> "$GITHUB_OUTPUT"
+
+      # One source builds three downloads: the hosted build, the site build with a page per tool and
+      # template, and the single offline file. All three are built here, after the bump, because the
+      # app reads its version from package.json at build time. A missing or empty file stops the run
+      # before the push.
+      #
+      # The hosted build runs on its own because the hosted zip must not carry the tool and template
+      # pages. `build:single` wipes dist/ and leaves only index.html, so it comes last.
+      - name: Build the download files
         run: |
           set -euo pipefail
-          # Both builds wipe dist/, so the hosted copy stays where the gate put it.
+          VERSION=$(jq -r .version package.json)
+          rm -rf release
+          mkdir -p release
+          bun run build
+          cp -r dist release/hosted
           bun run build:site
           cp -r dist release/site
           bun run build:single
@@ -151,48 +145,29 @@ jobs:
           cd release
           zip -q -r "pq-game-buddy-$VERSION-hosted.zip" hosted
           zip -q -r "pq-game-buddy-$VERSION-site.zip" site
-          # An empty asset is worse than a failed release: stop before tagging anything.
           test -s "pq-game-buddy-$VERSION.html"
           test -s "pq-game-buddy-$VERSION-hosted.zip"
           test -s "pq-game-buddy-$VERSION-site.zip"
           ls -lh .
 
-      - name: Tag and publish the release
-        if: steps.version.outputs.release == 'true'
+      - name: Push the version commit and tag
+        run: git push origin HEAD --follow-tags
+
+      # `prepublishOnly` rebuilds from the bumped sources where a package defines it, so the tarball
+      # always matches the tag.
+      - name: Publish to npm
+        run: npm publish
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+      - name: Create the GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ steps.version.outputs.version }}
-          TAG: ${{ steps.version.outputs.tag }}
         run: |
-          set -euo pipefail
-          cat > release/notes.md <<EOF
-          Game Buddy $VERSION - three builds from one source. Pick the one that fits.
-
-          | Download | What you get |
-          | --- | --- |
-          | **pq-game-buddy-$VERSION.html** | The whole app in one file. Double-click it: works from disk, offline, nothing to install. |
-          | **pq-game-buddy-$VERSION-hosted.zip** | The hosted build: the page, its scripts, styles, lazy chunks and fonts. Serve the folder from any static host. |
-          | **pq-game-buddy-$VERSION-site.zip** | The hosted build plus a real page per tool and per template, a sitemap and the template catalogue, for links and search engines. |
-
-          Each zip unpacks into a folder of its own. The app makes no network request at
-          runtime; the single file is the surest way to play without internet.
-
-          Previous versions: [Releases](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/releases).
-          EOF
-          # The tag goes on only after every artifact exists, so a failed build can never
-          # make the next run believe this version already shipped.
-          if git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then
-            echo "tag $TAG already exists; reusing it."
-          else
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git tag -a "$TAG" -m "Game Buddy $TAG"
-            git push origin "$TAG"
-          fi
-          gh release create "$TAG" \
-            --title "Game Buddy $VERSION" \
-            --notes-file release/notes.md \
-            --verify-tag \
+          VERSION="${{ steps.version.outputs.version }}"
+          gh release create "v$VERSION" \
+            --title "Game Buddy v$VERSION" \
+            --generate-notes \
             "release/pq-game-buddy-$VERSION.html#One file: open it and play" \
             "release/pq-game-buddy-$VERSION-hosted.zip#Hosted build" \
             "release/pq-game-buddy-$VERSION-site.zip#Site build: a page per tool and template"

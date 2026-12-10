@@ -1,5 +1,7 @@
-# The `.gamebuddy` format — v1 (frozen)
+# The `.gamebuddy` format, v1 (frozen)
 
+> For people writing a template file. The gentle version of this page is [Make your own template](../advanced/make-a-template.md).
+>
 > **Frozen.** The grammar below does not change in v1. A template written today must load in every future build. Unknown keys warn, never crash, so an older app still opens a newer file.
 
 A template is plain UTF-8 text that configures one game and the tools it needs. It is human-writable, diff-friendly, and loadable by drag and drop, file picker or paste. The same text is what **Save as template** writes and what a share link carries.
@@ -46,11 +48,11 @@ House rule: no phones at the table.
 
 ## Grammar
 
-- **Sections** start with `[name]` on its own line. Names are case-insensitive. `[tool <id>]` or `[tool <id> <instance>]` configures one tool; the instance defaults to the tool id and lets one template hold several timers. Instance names must be unique.
+- **Sections** start with `[name]` on its own line. Names are case-insensitive. `[tool <id>]` or `[tool <id> <instance>]` configures one tool. The instance defaults to the tool id and lets one template hold several timers. Instance names must be unique.
 - **Comments** are full lines starting with `#`. There are no inline comments, so `#ffcc00` stays a colour.
 - **Keys** accept `key: value` or `key = value`, split at the first separator, so `source: https://…` works. Keys are kebab-case and case-insensitive. An indented line under a `key: value` pair continues that value.
 - **Multi-line values** use `key: |` followed by indented lines, kept verbatim.
-- **Duplicate keys** warn; the last value wins. **Duplicate instances** warn; the first is kept.
+- **Duplicate keys** warn. The last value wins. **Duplicate instances** warn. The first is kept.
 
 ### Sections
 
@@ -58,9 +60,9 @@ House rule: no phones at the table.
 |---------|-----------|
 | `[game]` | metadata (see below) |
 | `[tool <id>]`, `[tool <id> <instance>]` | settings for one tool |
-| `[players]` | one name per line; a leading `- ` is stripped |
-| `[setup]` | one checklist item per line; a leading `- ` is stripped |
-| `[rules]` | free text; `:` and `#` have no special meaning |
+| `[players]` | one name per line. A leading `- ` is stripped |
+| `[setup]` | one checklist item per line. A leading `- ` is stripped |
+| `[rules]` | free text. `:` and `#` have no special meaning |
 | `[notes]` | free text, stored with the session |
 | `[script <instance>]` | numbered steps: `1. verb: argument` |
 | `[variant <id>]` | optional house rules: `name:`, `players:`, `time:` and free text |
@@ -69,7 +71,7 @@ House rule: no phones at the table.
 
 ### Variants
 
-A `[variant <id>]` block is optional house rules. The start screen offers "Base rules" plus every variant; choosing one appends its name and text to the rules sheet. A variant never changes tool settings, so it cannot break a scorepad or timer. Only `name`, `players` and `time` are read as keys; every other line is text, so a sentence starting "Note:" stays prose.
+A `[variant <id>]` block is optional house rules. The start screen offers "Base rules" plus every variant. Choosing one appends its name and text to the rules sheet. A variant never changes tool settings, so it cannot break a scorepad or timer. Only `name`, `players` and `time` are read as keys. Every other line is text, so a sentence starting "Note:" stays prose.
 
 ```ini
 [variant quick]
@@ -83,15 +85,15 @@ Play to three points instead of five. Skip the setup round.
 
 | Key | Meaning |
 |-----|---------|
-| `name` | required; shown in the gallery, home and session header |
-| `players` | a count (`2`) or range (`2-5`); drives filters and the seat stepper |
+| `name` | required. Shown in the gallery, home and session header |
+| `players` | a count (`2`) or range (`2-5`). Drives filters and the seat stepper |
 | `time` | free text such as `20m`, `10-60m`, `varies` |
 | `tags` | comma list used by gallery filters (`party`, `strategy`, `rpg`, …) |
 | `icon` | a bundled mark name, or the name of an image uploaded with the template |
 | `source` | link to the publisher or a rules page |
 | `author` | who wrote the template |
 | `license` | licence for the template text, normally `CC-BY-SA-4.0` |
-| `format` | format version; `1` today. A higher number warns |
+| `format` | format version. `1` today. A higher number warns |
 
 A `[players]` list wins over the range: the listed names are used as-is, and the range only filters the gallery.
 
@@ -99,7 +101,7 @@ A `[players]` list wins over the range: the listed names are used as-is, and the
 
 `say`, `wait`, `reveal`, `timer`, `do`, `note`. A step is `verb: argument`, optionally prefixed with `1.`, `2.`, … Unknown verbs warn and are skipped.
 
-`say`, `wait` and `note` take text or a duration. `timer` and `reveal` take `<instance> <command>`, because one template can hold two timers: `3. timer: kitchen start` names the instance `kitchen` and the `start` command (`pause`, `reset`, `flip`, `next` and `add` also work). `2. reveal: roles` names the reveal instance `roles`; `reveal` shows the roles, `cover` hides them. The instance is the part before the first space, so a bare `timer: start` looks for a timer called "start" and finds none. A missing instance or command never stops the run: the step is skipped and the script names the tool to open.
+`say`, `wait` and `note` take text or a duration. `timer` and `reveal` take `<instance> <command>`, because one template can hold two timers: `3. timer: kitchen start` names the instance `kitchen` and the `start` command (`pause`, `reset`, `flip`, `next` and `add` also work). `2. reveal: roles` names the reveal instance `roles`. `reveal` shows the roles, `cover` hides them. The instance is the part before the first space, so a bare `timer: start` looks for a timer called "start" and finds none. A missing instance or command never stops the run: the step is skipped and the script names the tool to open.
 
 `do` is the generic form: `4. do: roles reveal` presses the reveal tool's `reveal` command, and any documented `commands` can be named. An installed `.gamebuddy-tool` exposes one command per `button` block, named by its block id.
 
@@ -112,11 +114,11 @@ Values are coerced by the tool's preset schema, not guessed from look:
 | Schema type | Template text |
 |-------------|---------------|
 | `number` | `3`, `-2`, `2.5` |
-| `duration` | `500ms`, `90s`, `3m`, `1h30m`, `2:30`; a bare number means seconds |
+| `duration` | `500ms`, `90s`, `3m`, `1h30m`, `2:30`. A bare number means seconds |
 | `boolean` | `yes`, `no`, `on`, `off`, `true`, `false`, `1`, `0` |
 | `enum` | a listed value, case-insensitive |
-| `list` | comma list; quote items containing commas: `"one, two", three`; `[]` means empty |
-| `pairs` | `name=value, name2=value2`; numeric values become numbers |
+| `list` | comma list. Quote items containing commas: `"one, two", three`. `[]` means empty |
+| `pairs` | `name=value, name2=value2`. Numeric values become numbers |
 | `color` | a palette name (`red`, `teal`, …) or `#c0392b` |
 | `string` | one line |
 | `text` | one line, or a `|` block for many |
@@ -138,7 +140,7 @@ Each tool declares its keys in `src/tools/<id>/preset.ts`. That file is the sing
 | `reveal` | `mode`, `roles`, `descriptions`, `auto-hide`, `ballot`, `options`, `min-bid`, `max-bid` |
 | `rules` | `quick`, `rules`, `setup`, `glossary`, `scoring`, `source` |
 
-`turns` takes `mode: initiative` with `initiative: Ada=18, Bo=12`; the highest value acts first and a new round clears the values. `dice` takes `faces: Hit, Miss, Crit` for a custom die and saved sets as `sets: combat=Hit|Miss|Crit`; `lab-count` sets how many custom dice roll at once. `reveal` takes `roles: loyal=fill, minion=fill`: a `fill` role takes every player the fixed cards leave over, split evenly when the deck has two of them, so a template that covers a player range needs no role block per player count.
+`turns` takes `mode: initiative` with `initiative: Ada=18, Bo=12`. The highest value acts first and a new round clears the values. `dice` takes `faces: Hit, Miss, Crit` for a custom die and saved sets as `sets: combat=Hit|Miss|Crit`. `lab-count` sets how many custom dice roll at once. `reveal` takes `roles: loyal=fill, minion=fill`: a `fill` role takes every player the fixed cards leave over, split evenly when the deck has two of them, so a template that covers a player range needs no role block per player count.
 
 `decks` seats always follow the session: hands are dealt to whoever is sitting at the table, and `players` is only a fallback for a session with no names. A `deal` larger than the deck can serve deals until the deck runs out, which is how a whole-pack game like Hearts asks for `17` a hand at three to six players.
 
@@ -159,12 +161,12 @@ Every problem carries a line number and a severity.
 - A template downloads as `<slug>.gamebuddy`.
 - A bundled template has a stable link by id: `#/template/<id>`, and `/template/<id>/` in the site build. The link survives edits to the template.
 - A share link for user-written text is `#/import/<base64url>`: the text travels in the fragment. Nothing is uploaded.
-- Links are limited to about 12 KB of payload; beyond that the editor tells you to share the file. Files are the primary path.
+- Links are limited to about 12 KB of payload. Beyond that the editor tells you to share the file. Files are the primary path.
 - A session exports as JSON (`{ version: 1, session }`) and imports through the same flow.
 
 ## Icons and images
 
-A bundled template keeps its drawing next to itself: `src/data/templates/catan.gamebuddy` and `catan.icon.svg`. The `icon:` line names it; the file is what the app draws. Deleting a template takes its mark with it. Community templates do the same in `src/data/community/`; first-party templates use `src/data/templates/pandaqi/`.
+A bundled template keeps its drawing next to itself: `src/data/templates/catan.gamebuddy` and `catan.icon.svg`. The `icon:` line names it. The file is what the app draws. Deleting a template takes its mark with it. Community templates do the same in `src/data/community/`. First-party templates use `src/data/templates/pandaqi/`.
 
 For a template you bring yourself, upload the images with the `.gamebuddy` file. Names decide the pairing:
 
@@ -172,7 +174,7 @@ For a template you bring yourself, upload the images with the `.gamebuddy` file.
 - With no `icon:` line, the template file's own name is used: `my-game.gamebuddy` finds `my-game.png`. Case, spaces and punctuation are ignored.
 - Images stay on the device as data URLs, under 350 KB each and 1.5 MB total. SVG is drawn through `<img>`, so a script inside one cannot run.
 - A `.gamebuddy-theme` uploaded in the same batch is applied immediately.
-- A session `.json` resumes that game; other templates in the batch are kept in Recently imported.
+- A session `.json` resumes that game. Other templates in the batch are kept in Recently imported.
 
 A mark should read at 20 px: one object, thick strokes, no text. Bundled marks use a 24 px grid, 1.8 stroke width, round caps and joins.
 
@@ -181,9 +183,9 @@ A mark should read at 20 px: one object, thick strokes, no text. Bundled marks u
 1. Name the game and set `players`, `time`, `tags`, `icon`, `source`, `author` and `license`.
 2. Add only the tools the game needs, each with real values.
 3. Check the setup, the scoring and the win condition against the rulebook.
-4. Write a short original rules summary in `[rules]`; never paste rulebook text.
+4. Write a short original rules summary in `[rules]`. Never paste rulebook text.
 5. Add a `[setup]` checklist a first-time player can follow.
-6. Add a `[variant <id>]` for any house rule people actually play with; keep it text only.
+6. Add a `[variant <id>]` for any house rule people actually play with. Keep it text only.
 7. Lint with `bun run lint:templates` and test-drive it from the editor.
 8. Keep the file readable: one blank line between sections, comments for anything surprising.
 

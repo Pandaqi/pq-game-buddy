@@ -8,3 +8,5 @@ assets_temp/
 
 # credentials written by setup-node or a local npm login
 .npmrc
+docs/.vitepress/dist/
+docs/.vitepress/cache/

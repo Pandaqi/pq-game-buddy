@@ -1,16 +1,18 @@
 # Architecture
 
+> For people who work on the code. If you only want to play, [start here](../start/quickstart.md).
+
 Game Buddy is one static app that also builds into one self-contained HTML file. These rules keep it small, offline and easy to extend.
 
 ## Invariants
 
 1. **No network by default.** A tool's data is compiled in. The one exception is a tool tagged `data: 'lazy'`: it may fetch its own data file when opened, says so on its screen and home tile, and falls back to a bundled core list. Words is the only one. A tool tagged `data: 'online'` is left out of the single-file build. No fonts, images, analytics or update checks are fetched. `#/selftest` stubs `fetch` and `XMLHttpRequest`, counts dictionary files separately, and reports anything else.
-2. **Zero runtime dependencies.** Svelte 5 is a build-time compiler; its emitted runtime is part of the core budget. Parser, storage, ticker, RNG, audio, session and undo are plain TypeScript.
+2. **Zero runtime dependencies.** Svelte 5 is a build-time compiler. Its emitted runtime is part of the core budget. Parser, storage, ticker, RNG, audio, session and undo are plain TypeScript.
 3. **Core knows no tools.** `src/core/` never imports from `src/tools/`. Tools never import each other. They talk through `ToolContext` and the session.
 4. **Svelte only in the view layer.** `.svelte` files and `tool.svelte.ts` entries may use runes. Everything else is framework-free and testable with `bun test`.
-5. **Only the active tool is mounted, and only its code is downloaded.** The shell knows each tool's `meta.ts`; `core/tools.generated.ts` turns an id into a dynamic `import()`, and the store awaits it before building a session. A tool is one chunk: its module imports its own view, so logic, view and CSS arrive together. Switching tabs unmounts the previous component and cancels its subscriptions. Secondary pages load through `core/ui/LazyView.svelte`. Everything compiles with `css: 'injected'`; `app.css` holds only tokens and base styles.
-6. **One ticker.** No tool calls `setInterval` or `requestAnimationFrame`; they subscribe to `core/ticker.ts`. Time-based tools compute from timestamps, never from a decremented counter.
-7. **Budgets are gates.** `bun run build` fails when the first visit, one chunk or all deferred chunks exceed their budget. Never raise a budget to fit code; cut code.
+5. **Only the active tool is mounted, and only its code is downloaded.** The shell knows each tool's `meta.ts`. `core/tools.generated.ts` turns an id into a dynamic `import()`, and the store awaits it before building a session. A tool is one chunk: its module imports its own view, so logic, view and CSS arrive together. Switching tabs unmounts the previous component and cancels its subscriptions. Secondary pages load through `core/ui/LazyView.svelte`. Everything compiles with `css: 'injected'`. `app.css` holds only tokens and base styles.
+6. **One ticker.** No tool calls `setInterval` or `requestAnimationFrame`. They subscribe to `core/ticker.ts`. Time-based tools compute from timestamps, never from a decremented counter.
+7. **Budgets are gates.** `bun run build` fails when the first visit, one chunk or all deferred chunks exceed their budget. Never raise a budget to fit code. Cut code.
 8. **State is plain JSON.** Tools expose `state()`, `load(state)` and `presetFromState()`. `load()` never throws, ignores unknown fields and fills defaults. Undo stores JSON snapshots and clones with `JSON.parse(JSON.stringify())`.
 
 ## Layers
@@ -20,7 +22,7 @@ Game Buddy is one static app that also builds into one self-contained HTML file.
 | Shell | `src/App.svelte`, `src/main.ts`, `src/ui/` | Router, home, session view, settings, import flow |
 | Core services | `src/core/*.ts` | Storage, ticker, RNG, audio, haptics, wake lock, undo, router, session, share, themes, languages |
 | Template engine | `src/core/template/` | Tokenizer, diagnostics, preset schema, coercion, serialization |
-| Runtime store | `src/core/session-store.svelte.ts` | Runes mirror of the session; creates tool instances and contexts |
+| Runtime store | `src/core/session-store.svelte.ts` | Runes mirror of the session. Creates tool instances and contexts |
 | UI primitives | `src/core/ui/*.svelte` | Sheet, stepper, number pad, chips, empty state, confetti |
 | Style | `src/core/styles/`, `src/core/ui/icons.ts` | Tokens, base styles, marks |
 | Tools | `src/tools/<id>/` | `meta.ts`, `preset.ts`, `logic.ts`, `tool.svelte.ts`, `<Tool>.svelte`, `example.gamebuddy` |
@@ -29,17 +31,17 @@ Game Buddy is one static app that also builds into one self-contained HTML file.
 
 `core/styles/tokens.css` is the only place with a colour, radius or shadow. `base.css` adds the paper and lantern layers, the type scale, fields, focus and print rules. `components.css` holds the repeated primitives (panels, stages, rows, fields, mode switches, tables, folds). `cutouts.css` holds the torn key and tile shapes. `fonts.css` names the `.woff2` faces. `core/ui/icons.ts` holds the shell marks and `core/ui/doodles.ts` the decorative woodland SVG.
 
-A tool gets its family accent through `meta.family` and must not name a colour itself. [STYLE.md](STYLE.md) is the contract. `core/theme.ts` validates a `.gamebuddy-theme` into custom properties; [THEME-FORMAT.md](THEME-FORMAT.md) lists the keys.
+A tool gets its family accent through `meta.family` and must not name a colour itself. [Style](./style.md) is the contract. `core/theme.ts` validates a `.gamebuddy-theme` into custom properties. [Theme format](./theme-format.md) lists the keys.
 
 ## Languages
 
-`core/i18n.ts` holds the language state and lookup in plain TypeScript; `core/i18n.svelte.ts` is a thin reactive wrapper. That split lets parsers and CLI scripts print words without taking a rune. `core/langs.ts` names the languages and `DEFAULT_LANGUAGE` sets the boot fallback.
+`core/i18n.ts` holds the language state and lookup in plain TypeScript. `core/i18n.svelte.ts` is a thin reactive wrapper. That split lets parsers and CLI scripts print words without taking a rune. `core/langs.ts` names the languages and `DEFAULT_LANGUAGE` sets the boot fallback.
 
-Fourteen languages are complete: English, Dutch, German, Spanish, French, Portuguese, Italian, Indonesian, Turkish, Vietnamese, Polish, Japanese, Chinese (Simplified) and Korean. Each ships every shell key and every tool key; `tests/i18n.test.ts` fails on a gap. A language is two chunks: `core/locales/<lang>.ts` for the shell and `core/locales/tool-text-<lang>.generated.ts` for the tools. A tool registers its own English words at module scope, so its text ships in its own chunk. `main.ts` awaits `startLanguage(...)` before mounting.
+Fourteen languages are complete: English, Dutch, German, Spanish, French, Portuguese, Italian, Indonesian, Turkish, Vietnamese, Polish, Japanese, Chinese (Simplified) and Korean. Each ships every shell key and every tool key. `tests/i18n.test.ts` fails on a gap. A language is two chunks: `core/locales/<lang>.ts` for the shell and `core/locales/tool-text-<lang>.generated.ts` for the tools. A tool registers its own English words at module scope, so its text ships in its own chunk. `main.ts` awaits `startLanguage(...)` before mounting.
 
 The lookup reads only the active language. There is no English safety net, because the test fails on a missing key. `fallback` is for text that arrives with data, such as a tool's manifest title. Diagnostics use `translate()` from the plain module.
 
-CJK faces ship beside the app: Japanese (763 KB), Chinese (981 KB) and Korean (1,026 KB), each with a `unicode-range`, so an English screen downloads none and a CJK screen fetches its own file on first paint. They are Noto variable fonts cut by `scripts/fonts-cjk.ts` (`bun run fonts:cjk`, run by hand). See [STYLE.md](STYLE.md) and [LANGUAGES.md](LANGUAGES.md).
+CJK faces ship beside the app: Japanese (763 KB), Chinese (981 KB) and Korean (1,026 KB), each with a `unicode-range`, so an English screen downloads none and a CJK screen fetches its own file on first paint. They are Noto variable fonts cut by `scripts/fonts-cjk.ts` (`bun run fonts:cjk`, run by hand). See [Style](./style.md) and [Adding a language](./languages.md).
 
 No dictionary is compiled into start-up. The Words dictionaries are JSON files under `dictionaries/`, fetched when a player picks a language. The fourteen core packs in `src/data/words/` are one chunk per language and answer when the fetch cannot happen.
 
@@ -49,11 +51,11 @@ No dictionary is compiled into start-up. The Words dictionaries are JSON files u
 2. Starting a session awaits `loadTool(id)` for each tool it uses. The store creates it with `module.create(ctx, values)`. The tool returns `data`, `state()`, `load()`, `presetFromState()`, `summary()` and optional `commands`.
 3. The session view mounts `module.component` with `{ ctx, instance }` inside a `<svelte:boundary>`, so a render error shows a recoverable panel.
 4. Every undoable mutation calls `ctx.undo.push(label, key)` first. `key` coalesces rapid taps inside 600 ms.
-5. Autosave is debounced by 250 ms; each tool's state is pulled into `session.instances[].state` before writing.
+5. Autosave is debounced by 250 ms. Each tool's state is pulled into `session.instances[].state` before writing.
 
 ## Icons and imported images
 
-A mark belongs to its owner. Bundled templates keep `<id>.icon.svg` beside the `.gamebuddy`; tools keep `icon.ts` in their folder and import it from `meta.ts`. `bun run gen` reads template SVGs into `template-icons.generated.ts`, which only the lazy mark chunk imports.
+A mark belongs to its owner. Bundled templates keep `<id>.icon.svg` beside the `.gamebuddy`. Tools keep `icon.ts` in their folder and import it from `meta.ts`. `bun run gen` reads template SVGs into `template-icons.generated.ts`, which only the lazy mark chunk imports.
 
 Images a player uploads live in localStorage as data URLs (`pqgb:v1:template-assets`), keyed by a normalised base name. The resolver checks those first, by `icon:` then by template name, and falls back to the built-in drawing. They render through `<img>`, never inline.
 
@@ -77,18 +79,18 @@ The adapter chain is localStorage → sessionStorage → memory, probed at boot.
 
 Both the spa and site builds end with a second pass with splitting off, which inlines every dynamic import into the offline copy. A site page is the same shell with `data-tool` or `data-template` on `<body>`, a relative `app.js`, and that page's title and description. Once the app boots, `normalizeUrl()` rewrites the address to the app root with the screen as the hash, so reloading or copying the link lands on a normal route. A hash the visitor arrived with wins.
 
-Every hosted page declares its description, canonical URL, Open Graph tags, a shared 1200 × 630 card and a `twitter:card`, all from `pageHead()` under `https://buddy.pandaqi.com/` (set `PQGB_ORIGIN` for another origin). The front page adds one JSON-LD `WebApplication` block. Every hosted build writes `dist/sitemap.xml`; in `site` mode it lists every tool and template page. `public/robots.txt` names that sitemap, which matters now that the app is the root of its own subdomain: there is no larger site's robots file above it any more.
+Every hosted page declares its description, canonical URL, Open Graph tags, a shared 1200 × 630 card and a `twitter:card`, all from `pageHead()` under `https://buddy.pandaqi.com/` (set `PQGB_ORIGIN` for another origin). The front page adds one JSON-LD `WebApplication` block. Every hosted build writes `dist/sitemap.xml`. In `site` mode it lists every tool and template page. `public/robots.txt` names that sitemap, which matters now that the app is the root of its own subdomain: there is no larger site's robots file above it any more.
 
 The hosted build copies `dictionaries/` to `dist/dictionaries/`. The single file and `pq-game-buddy.html` carry `data-offline="1"` instead: the Words loader reads that flag and goes straight to its core chunk.
 
-`Bun.build` reports every output. The build measures the first visit by following static imports from `app.js` and adds `app.css`. Every chunk outside that closure is deferred. Sizes are reported raw and gzipped; `dist/size.json` is read by `bun run size`.
+`Bun.build` reports every output. The build measures the first visit by following static imports from `app.js` and adds `app.css`. Every chunk outside that closure is deferred. Sizes are reported raw and gzipped. `dist/size.json` is read by `bun run size`.
 
 Template data is split the same way: `src/data/templates.generated.ts` holds only the summaries the lists render, and all 86 texts live in four `src/data/template-text/part-<n>.generated.ts` shelves behind `templateText(id)`. A template lands on a shelf by a stable hash of its id, so one chunk holds a quarter of the library. Bundled, Pandaqi and community files are compiled into the same modules. Parsing happens in `bun run gen`, never at start-up.
 
 ## Known limits
 
 - Timers cannot run with the screen off or a discarded tab. Timestamps make catch-up correct, not continuous.
-- Safari may isolate storage on `file://`; the fallback banner says so.
+- Safari may isolate storage on `file://`. The fallback banner says so.
 - Audio needs a gesture: the first pointer event unlocks the context.
 - `color-mix()` and `:has()` are avoided to stay inside the Tier A browser floor.
 - The full word dictionary is a file of the hosted build. A copied HTML file, a `file://` page, or a first visit without a connection uses the core list.
