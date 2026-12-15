@@ -11,6 +11,9 @@ author: pandaqi
 license: CC-BY-SA-4.0
 format: 1
 
+[tree]
+src: cluedo-turn
+
 [setup]
 - Take one suspect, one weapon and one room out of their decks, unseen, for the envelope
 - Shuffle each deck and deal the rest to the players

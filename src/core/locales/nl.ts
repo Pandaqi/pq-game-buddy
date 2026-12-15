@@ -483,6 +483,19 @@ const nl: Dict = {
   "home.needs-online": "Internet nodig",
   "selftest.data": "Woordenlijsten geladen: {count}",
   "selftest.data-note": "(aangegeven gegevens, geen fout)",
+  // Rules aid: the optional turn guide overlay.
+  "tree.button": "Beurtgids",
+  "tree.title": "Beurtgids",
+  "tree.close": "Sluiten",
+  "tree.loading": "De boom wordt geladen…",
+  "tree.error": "De boom kon niet worden geladen.",
+  "tree.untranslated": "Deze boom is nog niet vertaald. Je ziet de Engelse tekst.",
+  "diag.tree-empty": "Het onderdeel [tree] heeft een src-regel of een tekstblok nodig.",
+  "diag.unknown-tree-key": "Onbekende boomsleutel “{key}”.",
+  "diag.tree-format": "Onbekende boomindeling “{raw}”. Gebruik outline of headings.",
+  "count.trees-one": "1 boom",
+  "count.trees-many": "{count} bomen",
+
 };
 
 export default nl;

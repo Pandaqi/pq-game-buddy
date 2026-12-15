@@ -68,6 +68,18 @@ export interface TemplateVariant {
   line: number;
 }
 
+/**
+ * `[tree]`: an optional turn guide. `src` names a bundled tree, a URL or a
+ * stored `.ruletree` file; `text` holds the tree inline. Inline text wins when
+ * both are present.
+ */
+export interface TemplateTree {
+  src: string;
+  text: string;
+  format?: 'outline' | 'headings';
+  line: number;
+}
+
 export interface Template {
   game: GameMeta;
   players: string[];
@@ -77,6 +89,7 @@ export interface Template {
   notes: string;
   scripts: ScriptBlock[];
   variants: TemplateVariant[];
+  tree?: TemplateTree;
   raw: string;
 }
 
@@ -96,6 +109,7 @@ type SectionKind =
   | 'notes'
   | 'script'
   | 'variant'
+  | 'tree'
   | 'unknown';
 
 interface Section {
@@ -140,6 +154,8 @@ export function parseTemplate(text: string): ParseResult {
   const lines = String(text ?? '').split(/\r?\n/);
 
   const gameRaw: Record<string, RawValue> = {};
+  const treeRaw: Record<string, RawValue> = {};
+  let treeLine = 0;
   const players: string[] = [];
   const tools: ToolBlock[] = [];
   const setup: string[] = [];
@@ -201,6 +217,10 @@ export function parseTemplate(text: string): ParseResult {
     if (head === 'game') {
       return { section: { kind: 'game', line }, kv: gameRaw, tool: null, script: null, variant: null };
     }
+    if (head === 'tree') {
+      treeLine = line;
+      return { section: { kind: 'tree', line }, kv: treeRaw, tool: null, script: null, variant: null };
+    }
     if (head === 'players' || head === 'setup' || head === 'rules' || head === 'notes') {
       return { section: { kind: head, line }, kv: null, tool: null, script: null, variant: null };
     }
@@ -215,7 +235,14 @@ export function parseTemplate(text: string): ParseResult {
     // Multi-line value: `key: |` then indented lines, preserved verbatim.
     if (blockKey && currentKV && CONTINUATION_RE.test(line)) {
       const entry = currentKV[blockKey];
-      const stripped = line.replace(/^(?: {2,}|\t)/, '');
+      // A tree outline keeps its own indentation: only the block's two-space
+      // prefix is removed. Other blocks trim all leading whitespace.
+      const keepIndent = currentKV === treeRaw && blockKey === 'text';
+      const stripped = keepIndent
+        ? line.startsWith('\t')
+          ? line.slice(1)
+          : line.slice(2)
+        : line.replace(/^(?: {2,}|\t)/, '');
       entry.raw = entry.raw ? `${entry.raw}\n${stripped}` : stripped;
       continue;
     }
@@ -255,6 +282,7 @@ export function parseTemplate(text: string): ParseResult {
 
     switch (section.kind) {
       case 'game':
+      case 'tree':
       case 'tool': {
         if (CONTINUATION_RE.test(line) && lastKey && currentKV?.[lastKey]) {
           currentKV[lastKey].raw += ` ${line.trim()}`;
@@ -341,6 +369,7 @@ export function parseTemplate(text: string): ParseResult {
     for (const entry of Object.values(values)) entry.raw = entry.raw.replace(/\s+$/, '');
   };
   trimValues(gameRaw);
+  trimValues(treeRaw);
   for (const block of tools) trimValues(block.values);
 
   // Resolve [game]
@@ -418,6 +447,42 @@ export function parseTemplate(text: string): ParseResult {
     return copy.join('\n');
   };
 
+  // Resolve [tree]. An empty block is an error; a stray key is a warning.
+  let tree: TemplateTree | undefined;
+  if (treeLine) {
+    for (const key of Object.keys(treeRaw)) {
+      if (!['src', 'text', 'format'].includes(key)) {
+        diagnostics.push({
+          severity: 'warning',
+          message: translate('diag.unknown-tree-key', { key }),
+          line: treeRaw[key].line,
+        });
+      }
+    }
+    const src = treeRaw.src?.raw.trim() ?? '';
+    const text = trimBlock((treeRaw.text?.raw ?? '').split('\n'));
+    let format: TemplateTree['format'];
+    const formatRaw = treeRaw.format?.raw.trim().toLowerCase() ?? '';
+    if (formatRaw === 'outline' || formatRaw === 'headings') format = formatRaw;
+    else if (formatRaw) {
+      diagnostics.push({
+        severity: 'warning',
+        message: translate('diag.tree-format', { raw: treeRaw.format.raw }),
+        line: treeRaw.format.line,
+      });
+    }
+    if (!src && !text) {
+      diagnostics.push({ severity: 'error', message: translate('diag.tree-empty'), line: treeLine });
+    } else {
+      tree = {
+        src,
+        text,
+        ...(format && format !== 'outline' ? { format } : {}),
+        line: treeRaw.src?.line ?? treeRaw.text?.line ?? treeLine,
+      };
+    }
+  }
+
   const seenVariants = new Set<string>();
   for (const block of variants) {
     if (seenVariants.has(block.id)) {
@@ -447,6 +512,7 @@ export function parseTemplate(text: string): ParseResult {
         text: trimBlock(block.textLines),
         line: block.line,
       })),
+      ...(tree ? { tree } : {}),
       raw: text,
     },
     diagnostics,

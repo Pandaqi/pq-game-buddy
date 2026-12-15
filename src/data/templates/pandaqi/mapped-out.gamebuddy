@@ -11,6 +11,9 @@ author: pandaqi
 license: CC-BY-SA-4.0
 format: 1
 
+[tree]
+src: mapped-out-turn
+
 [setup]
 - Deal each player 8 random movement cards, facedown in a row; nobody looks at them
 - Give each player a pawn and 5 map tiles for their hand

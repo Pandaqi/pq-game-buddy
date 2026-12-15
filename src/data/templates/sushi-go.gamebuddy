@@ -11,6 +11,9 @@ author: pandaqi
 license: CC-BY-SA-4.0
 format: 1
 
+[tree]
+src: sushi-go-round
+
 [setup]
 - Shuffle the deck and deal the right number of cards per player
 - Agree on who starts the first pass

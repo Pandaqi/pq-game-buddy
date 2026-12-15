@@ -15,6 +15,8 @@ const MARKS = {
   // Two meridians and one equator: a globe, not a letter.
   language:
     '<circle cx="12" cy="12" r="8.2"/><path d="M3.8 12h16.4M12 3.8c2.6 2.2 2.6 14.2 0 16.4M12 3.8c-2.6 2.2-2.6 14.2 0 16.4"/>',
+  guide:
+    '<circle cx="6" cy="5.2" r="2.1"/><circle cx="18" cy="12" r="2.1"/><circle cx="6" cy="18.8" r="2.1"/><path d="M8.1 5.2h3.2a3 3 0 0 1 3 3v1.6M8.1 18.8h3.2a3 3 0 0 0 3-3v-1.6"/>',
 } as const;
 
 export type MarkName = keyof typeof MARKS;

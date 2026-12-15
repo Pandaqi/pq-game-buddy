@@ -152,7 +152,7 @@ These cannot be automated, and none is done until it is actually done.
 
 - **A bundled template fails to load:** release blocker. Fix or remove it. Never ship a file the linter or round-trip test rejects.
 - **A user's template fails:** ask for the file, reproduce it in the editor, and add a test for the case.
-- **A size regression:** cut code. Do not raise a budget to fit it.
+- **A size regression:** cut code. Do not raise a budget without a written reason and arithmetic (see [Turn guide](./turn-guide.md)).
 - **A security report:** there is no server and no account. The realistic areas are storage, URL-fragment parsing and template parsing. Reproduce offline, add a test, then ship.
 
 ## 10. Rollback

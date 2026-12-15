@@ -11,6 +11,9 @@ author: pandaqi
 license: CC-BY-SA-4.0
 format: 1
 
+[tree]
+src: perudo-round
+
 [setup]
 - Give every player a cup and five dice
 - Agree on the starting player

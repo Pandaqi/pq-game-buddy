@@ -446,6 +446,19 @@ const id: Dict = {
   "home.needs-online": "Butuh internet",
   "selftest.data": "Kamus dimuat: {count}",
   "selftest.data-note": "(data yang dinyatakan, bukan kesalahan)",
+  // Rules aid: the optional turn guide overlay.
+  "tree.button": "Panduan giliran",
+  "tree.title": "Panduan giliran",
+  "tree.close": "Tutup",
+  "tree.loading": "Memuat pohon…",
+  "tree.error": "Pohon tidak dapat dimuat.",
+  "tree.untranslated": "Pohon ini belum diterjemahkan. Anda melihat teks bahasa Inggris.",
+  "diag.tree-empty": "Bagian [tree] memerlukan baris src atau blok teks.",
+  "diag.unknown-tree-key": "Kunci pohon tidak dikenal “{key}”.",
+  "diag.tree-format": "Format pohon tidak dikenal “{raw}”. Gunakan outline atau headings.",
+  "count.trees-one": "1 pohon",
+  "count.trees-many": "{count} pohon",
+
 };
 
 export default id;

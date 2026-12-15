@@ -1,5 +1,6 @@
 /** State and settings back to clean, commented template text. */
 
+import type { TemplateTree } from './parse';
 import type { PresetSchema, PresetValues, FieldSpec } from './schema';
 import { formatDurationText } from './schema';
 
@@ -16,6 +17,7 @@ export interface TemplateSpec {
     format?: number;
   };
   players: string[];
+  tree?: Partial<TemplateTree>;
   tools: { toolId: string; instanceId: string; values: PresetValues }[];
   setup?: string[];
   rules?: string;
@@ -70,6 +72,22 @@ export function serializeTemplate(spec: TemplateSpec, schemaOf?: (toolId: string
   if (spec.game.author) out.push(`author: ${spec.game.author}`);
   if (spec.game.license) out.push(`license: ${spec.game.license}`);
   out.push(`format: ${spec.game.format ?? 1}`);
+
+  if (spec.tree && (spec.tree.src || spec.tree.text?.trim())) {
+    out.push('');
+    out.push('[tree]');
+    if (spec.tree.src) out.push(`src: ${spec.tree.src}`);
+    const treeText = spec.tree.text?.replace(/\s+$/, '') ?? '';
+    if (treeText) {
+      if (treeText.includes('\n')) {
+        out.push('text: |');
+        for (const line of treeText.split('\n')) out.push(`  ${line}`);
+      } else {
+        out.push(`text: ${treeText}`);
+      }
+    }
+    if (spec.tree.format === 'headings') out.push('format: headings');
+  }
 
   if (spec.players.length) {
     out.push('');

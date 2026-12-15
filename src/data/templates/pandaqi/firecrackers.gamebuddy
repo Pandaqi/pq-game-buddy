@@ -11,6 +11,9 @@ author: pandaqi
 license: CC-BY-SA-4.0
 format: 1
 
+[tree]
+src: firecrackers-turn
+
 [setup]
 - Build the deck: all black cards plus one coloured set per player, or two sets each with 2 players
 - Give each player a starting deck of one card from each of three colours and two black cards; at 7+ players use four colours and one black card

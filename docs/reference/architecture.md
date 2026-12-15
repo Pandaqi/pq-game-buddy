@@ -6,13 +6,13 @@ Game Buddy is one static app that also builds into one self-contained HTML file.
 
 ## Invariants
 
-1. **No network by default.** A tool's data is compiled in. The one exception is a tool tagged `data: 'lazy'`: it may fetch its own data file when opened, says so on its screen and home tile, and falls back to a bundled core list. Words is the only one. A tool tagged `data: 'online'` is left out of the single-file build. No fonts, images, analytics or update checks are fetched. `#/selftest` stubs `fetch` and `XMLHttpRequest`, counts dictionary files separately, and reports anything else.
-2. **Zero runtime dependencies.** Svelte 5 is a build-time compiler. Its emitted runtime is part of the core budget. Parser, storage, ticker, RNG, audio, session and undo are plain TypeScript.
+1. **No network by default.** A tool's data is compiled in. The one exception is a tool tagged `data: 'lazy'`: it may fetch its own data file when opened, says so on its screen and home tile, and falls back to a bundled core list. Words is the only one. A tool tagged `data: 'online'` is left out of the single-file build. No fonts, images, analytics or update checks are fetched. A template's `[tree]` block may name a tree URL; the guide fetches that tree only when the player opens it. Bundled, inline and locally imported trees make no request. `#/selftest` stubs `fetch` and `XMLHttpRequest`, counts dictionary files separately, and reports anything else.
+2. **Zero third-party runtime dependencies.** Svelte 5 is a build-time compiler. Its emitted runtime is part of the core budget. Parser, storage, ticker, RNG, audio, session and undo are plain TypeScript. The one bundled dependency is the Pandaqi library `@pandaqi/pq-rules-aid` (MIT) for the optional turn guide, compiled into lazy chunks; `bun run build:without-rules-aid` leaves it out.
 3. **Core knows no tools.** `src/core/` never imports from `src/tools/`. Tools never import each other. They talk through `ToolContext` and the session.
 4. **Svelte only in the view layer.** `.svelte` files and `tool.svelte.ts` entries may use runes. Everything else is framework-free and testable with `bun test`.
 5. **Only the active tool is mounted, and only its code is downloaded.** The shell knows each tool's `meta.ts`. `core/tools.generated.ts` turns an id into a dynamic `import()`, and the store awaits it before building a session. A tool is one chunk: its module imports its own view, so logic, view and CSS arrive together. Switching tabs unmounts the previous component and cancels its subscriptions. Secondary pages load through `core/ui/LazyView.svelte`. Everything compiles with `css: 'injected'`. `app.css` holds only tokens and base styles.
 6. **One ticker.** No tool calls `setInterval` or `requestAnimationFrame`. They subscribe to `core/ticker.ts`. Time-based tools compute from timestamps, never from a decremented counter.
-7. **Budgets are gates.** `bun run build` fails when the first visit, one chunk or all deferred chunks exceed their budget. Never raise a budget to fit code. Cut code.
+7. **Budgets are gates.** `bun run build` fails when the first visit (180 KB), one chunk (50 KB) or all deferred chunks (960 KB) exceed their budget. A tool is one chunk loaded on demand. The single-file build has no ceiling. Never raise a budget without a written reason and arithmetic; the arithmetic sits next to each constant in `scripts/build.ts`.
 8. **State is plain JSON.** Tools expose `state()`, `load(state)` and `presetFromState()`. `load()` never throws, ignores unknown fields and fills defaults. Undo stores JSON snapshots and clones with `JSON.parse(JSON.stringify())`.
 
 ## Layers
@@ -21,7 +21,8 @@ Game Buddy is one static app that also builds into one self-contained HTML file.
 |-------|------|-------|
 | Shell | `src/App.svelte`, `src/main.ts`, `src/ui/` | Router, home, session view, settings, import flow |
 | Core services | `src/core/*.ts` | Storage, ticker, RNG, audio, haptics, wake lock, undo, router, session, share, themes, languages |
-| Template engine | `src/core/template/` | Tokenizer, diagnostics, preset schema, coercion, serialization |
+| Template engine | `src/core/template/` | Tokenizer, diagnostics, preset schema, coercion, serialization, stored tree files |
+| Turn guide | `src/core/tree/`, `src/ui/TurnGuide.svelte` | Optional pq-rules-aid overlay; lazy chunks only |
 | Runtime store | `src/core/session-store.svelte.ts` | Runes mirror of the session. Creates tool instances and contexts |
 | UI primitives | `src/core/ui/*.svelte` | Sheet, stepper, number pad, chips, empty state, confetti |
 | Style | `src/core/styles/`, `src/core/ui/icons.ts` | Tokens, base styles, marks |
@@ -47,7 +48,7 @@ No dictionary is compiled into start-up. The Words dictionaries are JSON files u
 
 ## Tool lifecycle
 
-1. `scripts/gen-manifest.ts` scans `src/tools/*/meta.ts` and writes `manifest.generated.ts` (metadata only), `tools.generated.ts` (one `import()` per tool), `schemas.generated.ts` and `src/data/templates.generated.ts`. Adding a folder is enough.
+1. `scripts/gen-manifest.ts` scans `src/tools/*/meta.ts` and writes `manifest.generated.ts` (metadata only), `tools.generated.ts` (one `import()` per tool), `schemas.generated.ts` and `src/data/templates.generated.ts`. Adding a folder is enough. It also reads `@pandaqi/pq-rules-aid` for the optional turn guide ([Turn guide](./turn-guide.md)).
 2. Starting a session awaits `loadTool(id)` for each tool it uses. The store creates it with `module.create(ctx, values)`. The tool returns `data`, `state()`, `load()`, `presetFromState()`, `summary()` and optional `commands`.
 3. The session view mounts `module.component` with `{ ctx, instance }` inside a `<svelte:boundary>`, so a render error shows a recoverable panel.
 4. Every undoable mutation calls `ctx.undo.push(label, key)` first. `key` coalesces rapid taps inside 600 ms.
@@ -61,7 +62,7 @@ Images a player uploads live in localStorage as data URLs (`pqgb:v1:template-ass
 
 ## Storage
 
-`pqgb:v1:settings`, `pqgb:v1:sessions` (index), `pqgb:v1:session:<id>`, `pqgb:v1:recent`, `pqgb:v1:imports`, `pqgb:v1:template-assets`, `pqgb:v1:recent-tools`.
+`pqgb:v1:settings`, `pqgb:v1:sessions` (index), `pqgb:v1:session:<id>`, `pqgb:v1:recent`, `pqgb:v1:imports`, `pqgb:v1:template-assets`, `pqgb:v1:tree-files`, `pqgb:v1:recent-tools`.
 
 The adapter chain is localStorage → sessionStorage → memory, probed at boot. A banner tells the player when saving is not durable.
 
@@ -86,6 +87,8 @@ The hosted build copies `dictionaries/` to `dist/dictionaries/`. The single file
 `Bun.build` reports every output. The build measures the first visit by following static imports from `app.js` and adds `app.css`. Every chunk outside that closure is deferred. Sizes are reported raw and gzipped. `dist/size.json` is read by `bun run size`.
 
 Template data is split the same way: `src/data/templates.generated.ts` holds only the summaries the lists render, and all 86 texts live in four `src/data/template-text/part-<n>.generated.ts` shelves behind `templateText(id)`. A template lands on a shelf by a stable hash of its id, so one chunk holds a quarter of the library. Bundled, Pandaqi and community files are compiled into the same modules. Parsing happens in `bun run gen`, never at start-up.
+
+The optional turn guide adds `src/data/trees.generated.ts`, one text chunk per bundled tree under `src/data/tree-text/` and the package stylesheet string in `src/data/rules-aid-style.generated.ts`. `bun run build:without-rules-aid` swaps `core/tree/available.ts` for a stub, so the overlay, the library chunks and the tree texts stay out of that build. [Turn guide](./turn-guide.md) covers the runtime, the languages and the budget arithmetic.
 
 ## Known limits
 

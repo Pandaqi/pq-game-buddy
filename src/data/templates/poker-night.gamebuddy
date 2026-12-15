@@ -11,6 +11,9 @@ author: pandaqi
 license: CC-BY-SA-4.0
 format: 1
 
+[tree]
+src: poker-night-hand
+
 [setup]
 - Agree on a buy-in and give everyone the same starting stack
 - Put the chip bank in the middle

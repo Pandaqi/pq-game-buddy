@@ -446,6 +446,19 @@ const tr: Dict = {
   "home.needs-online": "İnternet gerekir",
   "selftest.data": "Yüklenen sözlükler: {count}",
   "selftest.data-note": "(bildirilen veri, hata değil)",
+  // Rules aid: the optional turn guide overlay.
+  "tree.button": "Tur rehberi",
+  "tree.title": "Tur rehberi",
+  "tree.close": "Kapat",
+  "tree.loading": "Ağaç yükleniyor…",
+  "tree.error": "Ağaç yüklenemedi.",
+  "tree.untranslated": "Bu ağacın henüz çevirisi yok. İngilizce metni görüyorsunuz.",
+  "diag.tree-empty": "[tree] bölümü bir src satırı veya metin bloğu gerektirir.",
+  "diag.unknown-tree-key": "Bilinmeyen ağaç anahtarı “{key}”.",
+  "diag.tree-format": "Bilinmeyen ağaç biçimi “{raw}”. outline veya headings kullanın.",
+  "count.trees-one": "1 ağaç",
+  "count.trees-many": "{count} ağaç",
+
 };
 
 export default tr;

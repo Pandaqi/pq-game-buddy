@@ -11,6 +11,9 @@ author: pandaqi
 license: CC-BY-SA-4.0
 format: 1
 
+[tree]
+src: monikers-round
+
 [setup]
 - Split into two teams
 - Put a stack of name cards in the middle

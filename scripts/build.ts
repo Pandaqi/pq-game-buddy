@@ -41,7 +41,11 @@ const BUDGET_APP_GZ = 180 * 1024;
 // words chunk is 25.2 KB (its view, logic, ten language string sets and ten word packs)
 // against 21.5 KB with five, or 0.74 KB per language. The arithmetic is in
 // ROADMAP.md §5.2.
-const BUDGET_CHUNK_GZ = 26 * 1024;
+// v1.2 raised it once more, from 26 KB to 50 KB: the optional pq-rules-aid dependency
+// brings its core bundle as one lazy chunk of 48.3 KB (49,471 bytes), fetched only when
+// a player opens the turn guide. Without the dependency (--without-rules-aid) the
+// largest chunk stays 16.4 KB. The ceiling leaves 1.7 KB for a patch release.
+const BUDGET_CHUNK_GZ = 50 * 1024;
 // M10 raised this ceiling once, from 250 KB, when German, Spanish and French
 // landed beside English and Dutch: five languages at about 22 KB each are
 // 302.6 KB across 42 chunks, so the ceiling is 320 KB. A sixth language needs its
@@ -64,7 +68,16 @@ const BUDGET_CHUNK_GZ = 26 * 1024;
 // 602.6 KB across 80 chunks. That leaves 17.4 KB, less than one more language, so the
 // next one needs its own arithmetic in ROADMAP.md §5.2. The per-chunk ceiling did not
 // move: the largest chunk is the Polish tool-text one at 16.2 KB.
-const BUDGET_CHUNKS_TOTAL_GZ = 620 * 1024;
+// v1.2 raised it once more, from 620 KB to 960 KB, for the optional pq-rules-aid turn
+// guide: the existing 558.6 KB (571,969 bytes) plus the library core 48.3 KB (49,471
+// bytes); its 14 interface languages 59.5 KB (4.0-4.6 KB each, one fetched for the
+// active language); the TurnGuide overlay, engine, loader map and themed stylesheet
+// 14.8 KB; the 100 bundled tree texts 228.3 KB across 100 chunks (largest 3.7 KB, one
+// fetched per guide opened); and the [tree] lines in the 86 bundled templates 3.4 KB.
+// 558.6 + 48.3 + 59.5 + 14.8 + 228.3 + 3.4 = 912.9 KB; measured 912.9 KB (934,782
+// bytes) across 197 chunks. The 960 KB ceiling leaves 47.4 KB, room for a few more
+// tree texts or interface languages. A --without-rules-aid build drops all of it.
+const BUDGET_CHUNKS_TOTAL_GZ = 960 * 1024;
 
 const MODES = ['spa', 'site', 'single'] as const;
 type Mode = (typeof MODES)[number];
@@ -84,6 +97,11 @@ const requestedLangs = langsArg
       .filter(Boolean)
   : null;
 
+/**
+ * `--without-rules-aid` leaves the optional dependency out of every output:
+ * no guide button, no library chunk, no tree texts and no tree stylesheet.
+ */
+const withoutRulesAid = process.argv.includes('--without-rules-aid');
 const sizeOnly = process.argv.includes('--size-only');
 const modeArg = process.argv.find((arg) => arg.startsWith('--mode='));
 const mode = (modeArg ? modeArg.slice('--mode='.length) : 'spa') as Mode;
@@ -158,6 +176,24 @@ function baseName(path: string): string {
   return path.split(/[\\/]/).pop() ?? path;
 }
 
+/** No tree code or data enters a --without-rules-aid build; the button stays hidden. */
+function rulesAidStub(): BunPlugin {
+  const stub = [
+    '// Stub swapped in by scripts/build.ts --without-rules-aid.',
+    'export const TREES_ENABLED = false;',
+    'export function loadTreePanel(): Promise<never> {',
+    "  return Promise.reject(new Error('Rules aid is not part of this build'));",
+    '}',
+    '',
+  ].join('\n');
+  return {
+    name: 'pqgb-without-rules-aid',
+    setup(build) {
+      build.onLoad({ filter: /core[\\/]tree[\\/]available\.ts$/ }, () => ({ contents: stub, loader: 'ts' }));
+    },
+  };
+}
+
 /**
  * Drops the language loaders a `--langs` build does not ask for. The registry is
  * one line per language, so a filtered copy is a rewrite of those lines and every
@@ -182,6 +218,29 @@ function localeFilter(keep: string[]): BunPlugin {
   };
 }
 
+/**
+ * Keeps English plus the asked languages in each tree-text chunk for a
+ * `--langs` build. One line per language, so the rest drops out cleanly.
+ */
+function treeLangFilter(keep: string[]): BunPlugin {
+  return {
+    name: 'pqgb-tree-langs',
+    setup(build) {
+      build.onLoad({ filter: /data[\\/]tree-text[\\/].*\.generated\.ts$/ }, async (args) => {
+        const source = await Bun.file(args.path).text();
+        const contents = source
+          .split('\n')
+          .filter((line) => {
+            const match = line.match(/^ {2}"([a-z]{2})": /);
+            return !match || match[1] === 'en' || keep.includes(match[1]);
+          })
+          .join('\n');
+        return { contents, loader: 'ts' };
+      });
+    },
+  };
+}
+
 async function bundle(outdir: string, splitting: boolean, extraPlugins: BunPlugin[] = []): Promise<Output[]> {
   const result = await Bun.build({
     entrypoints: [join(root, 'src', 'main.ts')],
@@ -192,7 +251,8 @@ async function bundle(outdir: string, splitting: boolean, extraPlugins: BunPlugi
       asset: 'assets/[name]-[hash].[ext]',
     },
     plugins: [
-      ...(requestedLangs ? [localeFilter(requestedLangs)] : []),
+      ...(requestedLangs ? [localeFilter(requestedLangs), treeLangFilter(requestedLangs)] : []),
+      ...(withoutRulesAid ? [rulesAidStub()] : []),
       ...extraPlugins,
       svelteCompile(),
     ],
@@ -572,7 +632,7 @@ console.log(`${'first visit (js+css)'.padEnd(30)}  ${kb(report.js + report.css).
 console.log(`${`${report.chunks.count} lazy chunks`.padEnd(30)}  ${kb(report.chunks.totalGz).padEnd(10)} largest ${kb(report.chunks.largestGz)}`);
 console.log(`${'pq-game-buddy.html'.padEnd(30)}  ${kb(report.single).padEnd(10)} ${kb(report.singleGz)}`);
 console.log('');
-console.log(`[build] ${toolCount} tools · ${buildLangs.join('+')} · mode ${mode} · dist ready`);
+console.log(`[build] ${toolCount} tools · ${buildLangs.join('+')} · mode ${mode}${withoutRulesAid ? ' · without rules aid' : ''} · dist ready`);
 console.log('[build] offline copy: dist/pq-game-buddy.html');
 
 process.exit(verify(report) ? 0 : 1);

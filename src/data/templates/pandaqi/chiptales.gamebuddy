@@ -11,6 +11,9 @@ author: pandaqi
 license: CC-BY-SA-4.0
 format: 1
 
+[tree]
+src: chiptales-round
+
 [setup]
 - Pick one game from the series and print its cards; Noble Flood also needs its contracts, Six of Sparrows its bid cards
 - Shuffle and deal the opening hands, and keep a pen and paper for the score

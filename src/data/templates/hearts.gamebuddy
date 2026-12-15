@@ -11,6 +11,9 @@ author: pandaqi
 license: CC-BY-SA-4.0
 format: 1
 
+[tree]
+src: hearts-turn
+
 [setup]
 - Deal the deck evenly; at three, five or six players, remove low cards until it divides
 - Agree whether to pass cards before each round

@@ -11,6 +11,9 @@ author: pandaqi
 license: CC-BY-SA-4.0
 format: 1
 
+[tree]
+src: waterfall-turn
+
 [setup]
 - Place one add (+) tile faceup to start the waterfall
 - Give every player 4 tiles and 1 pawn; place each pawn above the waterfall

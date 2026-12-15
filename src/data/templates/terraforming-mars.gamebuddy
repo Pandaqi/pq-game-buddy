@@ -11,6 +11,9 @@ author: pandaqi
 license: CC-BY-SA-4.0
 format: 1
 
+[tree]
+src: terraforming-mars-turn
+
 [setup]
 - Give everyone a corporation and a starting hand of project cards
 - Set the three global parameters to their starting values

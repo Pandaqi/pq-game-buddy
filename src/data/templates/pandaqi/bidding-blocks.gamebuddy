@@ -11,6 +11,9 @@ author: pandaqi
 license: CC-BY-SA-4.0
 format: 1
 
+[tree]
+src: bidding-blocks-round
+
 [setup]
 - Grab a pen and paper for the score
 - Shuffle all cards into a single deck and pick the first dealer

@@ -11,6 +11,9 @@ author: pandaqi
 license: CC-BY-SA-4.0
 format: 1
 
+[tree]
+src: uno-turn
+
 [setup]
 - Shuffle the deck and deal seven cards each, hidden
 - Turn one card to start the discard pile

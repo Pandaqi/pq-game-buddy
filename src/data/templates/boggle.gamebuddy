@@ -11,6 +11,9 @@ author: pandaqi
 license: CC-BY-SA-4.0
 format: 1
 
+[tree]
+src: boggle-round
+
 [setup]
 - Shake the letter dice and set the tray
 - Give everyone paper or use the score tool in rounds

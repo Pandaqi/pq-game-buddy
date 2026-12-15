@@ -4,7 +4,7 @@
 
 The app ships fourteen languages: English, Dutch, German, Spanish, French, Portuguese, Italian, Indonesian, Turkish, Vietnamese, Polish, Japanese, Chinese (Simplified) and Korean. This page is the whole job, in the order the gates complain about it. [Architecture](./architecture.md) explains how the pieces fit.
 
-A language is **two chunks**: `src/core/locales/<id>.ts` for the shell and the generated `src/core/locales/tool-text-<id>.generated.ts` for the tools. If the Words tool should work in it, it also needs a full dictionary under `dictionaries/` and a small core pack in `src/data/words/<id>.ts`. The chunks cost nothing to the first visit and about 22 KB to the deferred total. The dictionary is not a bundle file. A half-finished language must not be committed.
+A language is **two chunks**: `src/core/locales/<id>.ts` for the shell and the generated `src/core/locales/tool-text-<id>.generated.ts` for the tools. If the Words tool should work in it, it also needs a full dictionary under `dictionaries/` and a small core pack in `src/data/words/<id>.ts`. The chunks cost nothing to the first visit and about 22 KB to the deferred total. The optional turn guide adds its own lazy library-language chunk (about 4.3 KB, fetched when the guide opens) and tree texts where a translation exists. The dictionary is not a bundle file. A half-finished language must not be committed.
 
 ## Steps
 
@@ -33,4 +33,5 @@ What to watch in the copy:
 - Switch to the language and walk home, one tool and the About panel: no missing key should reach a screen (the fallback shows the key itself, which is loud on purpose).
 - A session with a long team name and a long template title still fits.
 - The Words tool loads that language's dictionary and shows a plausible count. With the network off it falls back to the core list instead of an empty screen.
+- Open a template's **Turn guide**: the button, title and close label use the language. A tree without that translation falls back to English and shows the note.
 - Print and the single-file build still work. The fonts travel with them.

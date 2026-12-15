@@ -475,6 +475,19 @@ const zh: Dict = {
   "home.needs-online": "需要联网",
   "selftest.data": "已加载词典：{count}",
   "selftest.data-note": "（已声明的数据，不是故障）",
+  // Rules aid: the optional turn guide overlay.
+  "tree.button": "回合指南",
+  "tree.title": "回合指南",
+  "tree.close": "关闭",
+  "tree.loading": "正在加载树…",
+  "tree.error": "无法加载这棵树。",
+  "tree.untranslated": "这棵树还没有翻译。你看到的是英文文本。",
+  "diag.tree-empty": "[tree] 部分需要一行 src 或一个文本块。",
+  "diag.unknown-tree-key": "未知的树键“{key}”。",
+  "diag.tree-format": "未知的树格式“{raw}”。请使用 outline 或 headings。",
+  "count.trees-one": "1 棵树",
+  "count.trees-many": "{count} 棵树",
+
 };
 
 export default zh;

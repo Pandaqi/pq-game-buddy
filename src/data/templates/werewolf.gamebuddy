@@ -11,6 +11,9 @@ author: pandaqi
 license: CC-BY-SA-4.0
 format: 1
 
+[tree]
+src: werewolf-round
+
 [setup]
 - Deal one role per player, face down
 - Put the night script within reach of the narrator

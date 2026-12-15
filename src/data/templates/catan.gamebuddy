@@ -11,6 +11,9 @@ author: pandaqi
 license: CC-BY-SA-4.0
 format: 1
 
+[tree]
+src: catan-turn
+
 [setup]
 - Shuffle the hexes, ring the board with sea and place the desert
 - Lay the number tokens in order, spiralling around the desert

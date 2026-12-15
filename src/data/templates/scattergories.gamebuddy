@@ -11,6 +11,9 @@ author: pandaqi
 license: CC-BY-SA-4.0
 format: 1
 
+[tree]
+src: scattergories-round
+
 [setup]
 - Give every player an answer sheet and a pen
 - Agree the number of rounds, three is usual

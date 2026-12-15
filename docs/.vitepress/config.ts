@@ -99,6 +99,7 @@ export default defineConfig({
         items: [
           { text: 'The tools', link: '/reference/tools' },
           { text: 'Template format', link: '/reference/template-format' },
+          { text: 'Turn guide', link: '/reference/turn-guide' },
           { text: 'Theme format', link: '/reference/theme-format' },
           { text: 'Tool file format', link: '/reference/tool-file-format' },
           { text: 'Architecture', link: '/reference/architecture' },

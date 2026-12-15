@@ -11,6 +11,9 @@ author: pandaqi
 license: CC-BY-SA-4.0
 format: 1
 
+[tree]
+src: magnetmen-turn
+
 [setup]
 - Print one game board and hand out pens
 - Each player picks one inventory at the edge of the board

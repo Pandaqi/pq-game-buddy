@@ -8,7 +8,7 @@ Game Buddy ships content written for this project plus small, curated data sets.
 
 The application code is **MIT licensed**. See [LICENSE](https://github.com/Pandaqi/pq-game-buddy/blob/main/LICENSE). Use, copy, modify, merge, publish, distribute, sublicense and sell, as long as the copyright and permission notice travel with it. It comes with no warranty.
 
-Runtime dependencies: none. Svelte 5 is a build-time compiler. Its emitted runtime is bundled, and Svelte is MIT licensed. Bun and `happy-dom` are development dependencies. The vendored QR encoder keeps Project Nayuki's MIT notice in its header.
+Runtime dependencies: one bundled Pandaqi library, `@pandaqi/pq-rules-aid` (MIT), compiled into lazy chunks and included in the single-file build; `bun run build:without-rules-aid` leaves it out. Svelte 5 is a build-time compiler. Its emitted runtime is bundled, and Svelte is MIT licensed. Bun and `happy-dom` are development dependencies. The vendored QR encoder keeps Project Nayuki's MIT notice in its header.
 
 Templates, word lists and prompt packs are content, not code, and are under **CC BY-SA 4.0**.
 
@@ -39,6 +39,7 @@ Every file in `src/data/templates/` and `src/data/templates/pandaqi/` follows th
 - Each file carries `source:`, `author:` and `license:`. The default is **CC BY-SA 4.0**.
 - Templates are fan-made helpers. They do not replace owning the game, and they are not affiliated with or endorsed by any publisher.
 - The Pandaqi folder holds first-party templates for Tiamo's own games. The same originality and attribution rules apply.
+- Bundled turn-guide texts come from the pq-rules-aid package templates, under its MIT licence.
 
 If you are a rights holder and want a template changed or removed, that request wins immediately. The file is content, not architecture.
 
@@ -62,12 +63,12 @@ If you are a rights holder and want a template changed or removed, that request 
 
 ## Player-facing attribution
 
-Settings ends with a small footer: who made the framework, the version read from `package.json`, and links to pandaqi.com and the repository. The licences above live here and next to each data file, where a contributor or rights holder looks. The app collects nothing. The only request it can make is a lazy tool's data file, when that tool is opened and the build is hosted. The About text says so.
+Settings ends with a small footer: who made the framework, the version read from `package.json`, and links to pandaqi.com and the repository. The licences above live here and next to each data file, where a contributor or rights holder looks. The app collects nothing. The only requests it can make are a lazy tool's data file, when that tool is opened and the build is hosted, and a turn-guide tree whose `[tree]` names a URL, when the player opens the guide. The About text says so.
 
 ## What the app never does
 
 - No analytics, telemetry, crash reporting, ads or "anonymous usage statistics".
 - No remote fonts, images, scripts or stylesheets.
-- No background requests. A `data: 'lazy'` tool may fetch its own data file when opened. The single-file build carries its fallback instead.
+- No background requests. A `data: 'lazy'` tool may fetch its own data file when opened. A template whose `[tree]` names a URL fetches that tree when the guide opens. Bundled, inline and locally imported trees make no request, and the single-file build carries the word fallback instead.
 - No account, email address or identifier.
 - No uploaded user content: templates and sessions stay on the device unless the user exports them.

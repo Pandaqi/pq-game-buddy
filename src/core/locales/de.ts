@@ -499,6 +499,19 @@ const de: Dict = {
   "home.needs-online": "Internet nötig",
   "selftest.data": "Wörterbücher geladen: {count}",
   "selftest.data-note": "(angekündigte Daten, kein Fehler)",
+  // Rules aid: the optional turn guide overlay.
+  "tree.button": "Beurtgids",
+  "tree.title": "Beurtgids",
+  "tree.close": "Schließen",
+  "tree.loading": "Der Baum wird geladen…",
+  "tree.error": "Der Baum konnte nicht geladen werden.",
+  "tree.untranslated": "Dieser Baum ist noch nicht übersetzt. Du siehst den englischen Text.",
+  "diag.tree-empty": "Der Abschnitt [tree] braucht eine src-Zeile oder einen Textblock.",
+  "diag.unknown-tree-key": "Unbekannter Baum-Schlüssel „{key}“.",
+  "diag.tree-format": "Unbekanntes Baumformat „{raw}“. Nutze outline oder headings.",
+  "count.trees-one": "1 Baum",
+  "count.trees-many": "{count} Bäume",
+
 };
 
 export default de;

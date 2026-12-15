@@ -11,6 +11,9 @@ author: pandaqi
 license: CC-BY-SA-4.0
 format: 1
 
+[tree]
+src: spirit-island-turn
+
 [setup]
 - Choose a spirit and take its board and presence
 - Set the island up for your adversary and scenario

@@ -11,6 +11,9 @@ author: pandaqi
 license: CC-BY-SA-4.0
 format: 1
 
+[tree]
+src: love-letter-round
+
 [setup]
 - Shuffle the sixteen card deck and remove one card face down
 - Deal one card to each player

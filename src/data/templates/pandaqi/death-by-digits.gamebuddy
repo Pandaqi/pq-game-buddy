@@ -11,6 +11,9 @@ author: pandaqi
 license: CC-BY-SA-4.0
 format: 1
 
+[tree]
+src: death-by-digits-turn
+
 [setup]
 - Count the players and multiply by 3; use cards 1 to that number, three of each
 - Deal each player twice as many cards as there are players

@@ -11,6 +11,9 @@ author: pandaqi
 license: CC-BY-SA-4.0
 format: 1
 
+[tree]
+src: seven-wonders-turn
+
 [setup]
 - Deal a wonder board and three coins to each player
 - Shuffle the three age decks separately

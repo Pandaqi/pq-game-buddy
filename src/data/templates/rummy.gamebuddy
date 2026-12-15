@@ -11,6 +11,9 @@ author: pandaqi
 license: CC-BY-SA-4.0
 format: 1
 
+[tree]
+src: rummy-turn
+
 [setup]
 - Shuffle a standard deck and deal to the table
 - Turn one card face up for the discard pile

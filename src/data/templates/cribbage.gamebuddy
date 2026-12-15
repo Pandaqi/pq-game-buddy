@@ -11,6 +11,9 @@ author: pandaqi
 license: CC-BY-SA-4.0
 format: 1
 
+[tree]
+src: cribbage-round
+
 [setup]
 - Deal six cards each
 - Each player discards two into the crib

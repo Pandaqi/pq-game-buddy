@@ -37,6 +37,11 @@ export function isImageFile(file: { type: string; name: string }): boolean {
   return /\.(svg|png|jpe?g|webp)$/i.test(file.name);
 }
 
+/** A `.ruletree` or `.ruletree.md` turn guide, stored on this device by name. */
+export function isTreeFile(name: string): boolean {
+  return /\.ruletree(\.md)?$/i.test(name);
+}
+
 export function isThemeFile(name: string): boolean {
   return /\.(gamebuddy-theme|theme)$/i.test(name);
 }

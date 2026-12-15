@@ -489,6 +489,19 @@ const pl: Dict = {
   "home.needs-online": "Wymaga internetu",
   "selftest.data": "Wczytane słowniki: {count}",
   "selftest.data-note": "(zadeklarowane dane, nie błąd)",
+  // Rules aid: the optional turn guide overlay.
+  "tree.button": "Przewodnik tury",
+  "tree.title": "Przewodnik tury",
+  "tree.close": "Zamknij",
+  "tree.loading": "Ładowanie drzewa…",
+  "tree.error": "Nie udało się wczytać drzewa.",
+  "tree.untranslated": "To drzewo nie ma jeszcze tłumaczenia. Widzisz tekst angielski.",
+  "diag.tree-empty": "Sekcja [tree] wymaga wiersza src lub bloku tekstu.",
+  "diag.unknown-tree-key": "Nieznany klucz drzewa „{key}”.",
+  "diag.tree-format": "Nieznany format drzewa „{raw}”. Użyj outline lub headings.",
+  "count.trees-one": "1 drzewo",
+  "count.trees-many": "{count} drzew",
+
 };
 
 export default pl;

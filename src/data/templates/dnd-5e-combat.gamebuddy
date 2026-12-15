@@ -11,6 +11,9 @@ author: pandaqi
 license: CC-BY-SA-4.0
 format: 1
 
+[tree]
+src: dnd-5e-combat-turn
+
 [setup]
 - Roll initiative for every combatant and write the order
 - Note each character's maximum hit points

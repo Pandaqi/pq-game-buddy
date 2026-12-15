@@ -17,7 +17,7 @@ It runs in the browser. Works offline, saves on your device, and needs no accoun
 [![tools](https://img.shields.io/badge/tools-20-success)](https://pandaqi.github.io/pq-game-buddy/reference/tools)
 [![templates](https://img.shields.io/badge/templates-86-success)](https://pandaqi.github.io/pq-game-buddy/start/pick-a-game)
 [![languages](https://img.shields.io/badge/languages-14-informational)](https://pandaqi.github.io/pq-game-buddy/reference/languages)
-[![runtime dependencies](https://img.shields.io/badge/runtime%20dependencies-0-success)](https://pandaqi.github.io/pq-game-buddy/reference/architecture)
+[![runtime dependencies](https://img.shields.io/badge/runtime%20dependencies-1%20bundled-success)](https://pandaqi.github.io/pq-game-buddy/reference/architecture)
 [![licence](https://img.shields.io/badge/licence-MIT-blue)](https://pandaqi.github.io/pq-game-buddy/reference/licensing)
 
 ![The Game Buddy home screen: a painted game room behind "Game night, sorted." and the tool shelf](docs/screenshots/home.webp)
@@ -57,7 +57,7 @@ There is also a **play log** (search, win rates, CSV/JSON export), **display mod
 
 > 🎲 INCLUDING: Catan, Ticket to Ride, 7 Wonders, Wingspan, Azul, Splendor, Dominion, Terraforming Mars, Spirit Island, Uno, Coup, Love Letter, Hanabi, Skull, Decrypto, Dixit, poker, chess, Yahtzee, Phase 10, Perudo, Farkle, Darts, Scrabble, Boggle, Bananagrams, Codenames, Just One, Scattergories, Werewolf, Secret Hitler, Avalon, Wavelength, Charades, Monikers, Spyfall, Taboo, Mario Kart night, Smash night, Jackbox night, speedrun practice, D&D 5e, Gloomhaven, Betrayal, and 20 templates for Pandaqi's own games.
 
-Each template carries its own settings, a short rules summary in original words, a setup checklist and a source link.
+Each template carries its own settings, a short rules summary in original words, a setup checklist and a source link. Bundled templates also connect a **turn guide**: a [pq-rules-aid](https://rulesaid.pandaqi.com) tree that opens in a full-screen overlay, one step at a time. Its interface follows all fourteen Game Buddy languages; the bundled tree texts are translated in seven (English, Dutch, German, Spanish, French, Italian and Portuguese), and the other languages show the English tree with a note.
 
 ![The template gallery: search, the Pandaqi, Favourites and Recent filters, and cards for 7 Wonders and Azul](docs/screenshots/gallery.webp)
 
@@ -76,7 +76,7 @@ Every shell and tool string is translated. Each language is loaded only when pic
 ## Offline and privacy
 
 - No account, tracking, ads or analytics.
-- No background network requests. The only exception is the Words dictionary, fetched when you open that tool in the hosted build. The single-file build uses its built-in list.
+- No background network requests. The only exceptions are the Words dictionary, fetched when you open that tool in the hosted build, and a turn guide whose template names a tree URL, fetched when you open the guide. Bundled, inline and locally imported trees need no connection, and the single-file build uses its built-in word list.
 - Templates and play history stay in the browser or in exported files.
 
 ![The Reveal tool: a pass-the-phone screen that keeps the next role hidden until tapped](docs/screenshots/reveal.webp)
@@ -101,7 +101,7 @@ The same files are in `node_modules/@pandaqi/pq-game-buddy/dist/`.
 Requires [Bun](https://bun.sh) 1.3 or newer.
 
 ```bash
-bun install
+bun install          # also fetches @pandaqi/pq-rules-aid for the turn guide
 bun run dev          # dev server with HMR
 bun run check        # manifest, typecheck, tests, template lint, build
 ```
@@ -109,6 +109,7 @@ bun run check        # manifest, typecheck, tests, template lint, build
 | Command | Result |
 |---------|--------|
 | `bun run build` | `dist/`: hosted app plus `dist/pq-game-buddy.html` |
+| `bun run build:without-rules-aid` | The same, with no turn guide and no pq-rules-aid chunks |
 | `bun run build:site` | Also a page per tool and per template |
 | `bun run build:single` | Only `dist/index.html`, with JS, CSS and fonts embedded |
 | `bun run build --langs=nl` | A build with one language |
@@ -139,6 +140,7 @@ The docs are a VitePress site of their own, deployed to GitHub Pages by `.github
 | [Share and import](https://pandaqi.github.io/pq-game-buddy/advanced/share-and-import) | Links, QR codes, files and tool files |
 | [The tools](https://pandaqi.github.io/pq-game-buddy/reference/tools) | Every tool and its settings |
 | [Template format](https://pandaqi.github.io/pq-game-buddy/reference/template-format) | The frozen v1 grammar |
+| [Turn guide](https://pandaqi.github.io/pq-game-buddy/reference/turn-guide) | The optional pq-rules-aid overlay and `[tree]` block |
 | [Tool file format](https://pandaqi.github.io/pq-game-buddy/reference/tool-file-format) | `.gamebuddy-tool` files |
 | [Theme format](https://pandaqi.github.io/pq-game-buddy/reference/theme-format) | `.gamebuddy-theme` keys |
 | [Architecture](https://pandaqi.github.io/pq-game-buddy/reference/architecture) | Invariants, layers, storage, build |

@@ -11,6 +11,9 @@ author: pandaqi
 license: CC-BY-SA-4.0
 format: 1
 
+[tree]
+src: pandemic-turn
+
 [setup]
 - Give every player a role card and a pawn
 - Infect nine cities: three with three cubes, three with two, three with one

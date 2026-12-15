@@ -8,6 +8,7 @@ Working rules for **pq-game-buddy**: an offline game-night toolkit that builds i
 |------|------|
 | Invariants, layers, storage, build | [docs/reference/architecture.md](docs/reference/architecture.md) |
 | `.gamebuddy` template format (frozen v1) | [docs/reference/template-format.md](docs/reference/template-format.md) |
+| Optional turn guide (pq-rules-aid) | [docs/reference/turn-guide.md](docs/reference/turn-guide.md) |
 | `.gamebuddy-theme` keys | [docs/reference/theme-format.md](docs/reference/theme-format.md) |
 | `.gamebuddy-tool` format | [docs/reference/tool-file-format.md](docs/reference/tool-file-format.md) |
 | Add or change a tool | [docs/reference/tool-authoring.md](docs/reference/tool-authoring.md) |
@@ -31,6 +32,7 @@ bun run dev          # dev server with HMR
 bun run gen          # regenerate manifest, schemas and template index
 bun run check        # stale manifest + tsc + svelte-check + tests + template lint + build
 bun run build        # dist/ plus dist/pq-game-buddy.html
+bun run build:without-rules-aid  # dist/ without the optional turn guide
 bun run build:site   # also one page per tool and template
 bun run build:single # only dist/index.html, everything embedded
 bun run size         # check dist/size.json against the budgets
@@ -56,11 +58,11 @@ Do not bump `version` in your own commit: the release workflow bumps it and runs
 
 ## Non-negotiables
 
-1. **No network by default.** No fonts, images, CDNs, analytics or background requests. A tool may declare `data: 'lazy'` to fetch its own data file and must keep a bundled fallback; `data: 'online'` tools are left out of the single-file build. Words is the only lazy tool. User data arrives by drag-and-drop, file picker or paste. `#/selftest` checks this.
-2. **Zero runtime dependencies.** Svelte 5 is a compiler. No CSS framework, router or state library. A new dependency is a design decision, not an implementation detail.
+1. **No network by default.** No fonts, images, CDNs, analytics or background requests. A tool may declare `data: 'lazy'` to fetch its own data file and must keep a bundled fallback; `data: 'online'` tools are left out of the single-file build. Words is the only lazy tool. A template's `[tree]` may name a tree URL, fetched only when the player opens the turn guide. User data arrives by drag-and-drop, file picker or paste. `#/selftest` checks this.
+2. **Zero third-party runtime dependencies.** Svelte 5 is a compiler. No CSS framework, router or state library. The one bundled dependency is `@pandaqi/pq-rules-aid` (MIT) for the optional turn guide, and `bun run build:without-rules-aid` builds without it. A new dependency is a design decision, not an implementation detail.
 3. **Svelte only in the view layer.** `.svelte` and `tool.svelte.ts` may use runes; parser, schema, storage, ticker, RNG, session and tool logic stay plain TypeScript.
 4. **Core knows no tools, tools know no tools.** They talk through `ToolContext` and the session, so any tool folder can be deleted without breaking another.
-5. **Budgets are gates.** First visit ≤ 150 KB gzipped, core ≤ 45 KB, one chunk ≤ 24 KB, all deferred chunks ≤ 250 KB. A tool is one chunk loaded on demand. The single-file build has no ceiling. Do not raise a budget without a written reason and arithmetic.
+5. **Budgets are gates.** First visit ≤ 180 KB gzipped, one chunk ≤ 50 KB, all deferred chunks ≤ 960 KB. A tool is one chunk loaded on demand. The single-file build has no ceiling. Do not raise a budget without a written reason and arithmetic; the arithmetic lives beside each constant in `scripts/build.ts` and in [docs/reference/turn-guide.md](docs/reference/turn-guide.md).
 6. **Every change is undoable and saved.** Tool settings go through an action that calls `ctx.undo.push()`; views only bind drafts. `load()` never throws on junk.
 7. **Accessibility is not a later pass.** 48 px targets, labels, a keyboard path, no colour-only meaning. Every sound has a visual twin. Read [docs/reference/accessibility.md](docs/reference/accessibility.md).
 

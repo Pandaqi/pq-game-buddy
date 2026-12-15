@@ -488,6 +488,19 @@ const en: Dict = {
   "home.needs-online": "Needs internet",
   "selftest.data": "Dictionary loads: {count}",
   "selftest.data-note": "(declared data, not a fault)",
+  // Rules aid: the optional turn guide overlay.
+  "tree.button": "Turn guide",
+  "tree.title": "Turn guide",
+  "tree.close": "Close",
+  "tree.loading": "Loading the tree…",
+  "tree.error": "The tree could not be loaded.",
+  "tree.untranslated": "This tree has no translation yet. You see the English text.",
+  "diag.tree-empty": "The [tree] section needs a src line or a text block.",
+  "diag.unknown-tree-key": "Unknown tree key “{key}”.",
+  "diag.tree-format": "Unknown tree format “{raw}”. Use outline or headings.",
+  "count.trees-one": "1 tree",
+  "count.trees-many": "{count} trees",
+
 };
 
 export default en;

@@ -240,6 +240,13 @@ describe('round trip', () => {
       })),
       setup: first.template.setup,
       rules: first.template.rules,
+      tree: first.template.tree
+        ? {
+            src: first.template.tree.src,
+            text: first.template.tree.text,
+            format: first.template.tree.format ?? 'outline',
+          }
+        : undefined,
       variants: first.template.variants.map((variant) => ({
         id: variant.id,
         name: variant.name,
@@ -257,6 +264,9 @@ describe('round trip', () => {
     expect(second.template.variants.map((variant) => variant.id)).toEqual(
       first.template.variants.map((variant) => variant.id),
     );
+    const stripTree = (tree: { src: string; text: string; format?: string } | undefined) =>
+      tree ? { src: tree.src, text: tree.text, format: tree.format ?? 'outline' } : undefined;
+    expect(stripTree(second.template.tree)).toEqual(stripTree(first.template.tree));
     const again = resolveOf(second.template);
     expect(again.tools.map((tool) => tool.instanceId)).toEqual(resolved.tools.map((tool) => tool.instanceId));
     expect(again.tools.map((tool) => tool.values)).toEqual(resolved.tools.map((tool) => tool.values));

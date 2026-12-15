@@ -11,6 +11,9 @@ author: pandaqi
 license: CC-BY-SA-4.0
 format: 1
 
+[tree]
+src: maybe-games-round
+
 [setup]
 - Pick one of the three games and print its material
 - Maybe Movies and Maybe Missions: build the vote deck (5 yes and 5 no per player), deal 10 each, and redeal a hand that is all one kind

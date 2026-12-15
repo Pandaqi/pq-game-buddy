@@ -11,6 +11,9 @@ author: pandaqi
 license: CC-BY-SA-4.0
 format: 1
 
+[tree]
+src: cascadia-turn
+
 [setup]
 - Give every player a starter habitat tile and one nature token
 - Put the wildlife tokens in the bag and shake it well

@@ -48,6 +48,7 @@ The picker accepts:
 - A saved game's `.json`, which resumes that session.
 - Images that belong to a template.
 - A `.gamebuddy-theme` theme file, which applies immediately.
+- A `.ruletree` or `.ruletree.md` turn guide file. A template whose `[tree]` block names it uses it.
 
 You can pick several at once. That is how a game and its images travel together.
 
@@ -62,6 +63,8 @@ Imported templates appear under **Recently imported** so you do not have to find
 - Case, spaces and punctuation in the names are ignored.
 
 Images stay on the device as data URLs. Each one is limited to 350 KB, and all of them together to 1.5 MB.
+
+Turn guide files stay on the device as plain text. Each one is limited to 400 KB, up to 24 files, and 1.5 MB together.
 
 ## Install a tool file
 

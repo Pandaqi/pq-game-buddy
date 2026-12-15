@@ -11,6 +11,9 @@ author: pandaqi
 license: CC-BY-SA-4.0
 format: 1
 
+[tree]
+src: just-one-round
+
 [setup]
 - Write a stack of mystery words, or use the word tool to draw them
 - Everyone gets a pen and a clue card

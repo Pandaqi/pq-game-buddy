@@ -11,6 +11,9 @@ author: pandaqi
 license: CC-BY-SA-4.0
 format: 1
 
+[tree]
+src: naivigation-round
+
 [setup]
 - Pick a vehicle; the five major games need the shared core set as well as that vehicle's material
 - Build the 5x5 map: 25 tiles including 5 collectibles and a starting tile, then put the vehicle on the start

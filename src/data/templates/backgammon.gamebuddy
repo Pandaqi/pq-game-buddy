@@ -11,6 +11,9 @@ author: pandaqi
 license: CC-BY-SA-4.0
 format: 1
 
+[tree]
+src: backgammon-turn
+
 [setup]
 - Set up the fifteen checkers on each side
 - Agree a match length, or play a single game

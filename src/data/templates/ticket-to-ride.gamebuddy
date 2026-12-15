@@ -11,6 +11,9 @@ author: pandaqi
 license: CC-BY-SA-4.0
 format: 1
 
+[tree]
+src: ticket-to-ride-turn
+
 [setup]
 - Give every player 45 trains and a matching score marker
 - Deal three destination tickets and keep at least two

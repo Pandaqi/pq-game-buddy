@@ -11,6 +11,9 @@ author: pandaqi
 license: CC-BY-SA-4.0
 format: 1
 
+[tree]
+src: betrayal-turn
+
 [setup]
 - Pick a character and set the trait trackers
 - Shuffle the omen, event and item decks

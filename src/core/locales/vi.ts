@@ -446,6 +446,19 @@ const vi: Dict = {
   "home.needs-online": "Cần internet",
   "selftest.data": "Từ điển đã tải: {count}",
   "selftest.data-note": "(dữ liệu đã khai báo, không phải lỗi)",
+  // Rules aid: the optional turn guide overlay.
+  "tree.button": "Hướng dẫn lượt",
+  "tree.title": "Hướng dẫn lượt",
+  "tree.close": "Đóng",
+  "tree.loading": "Đang tải cây…",
+  "tree.error": "Không thể tải cây.",
+  "tree.untranslated": "Cây này chưa được dịch. Bạn đang xem văn bản tiếng Anh.",
+  "diag.tree-empty": "Mục [tree] cần một dòng src hoặc một khối văn bản.",
+  "diag.unknown-tree-key": "Khóa cây không xác định “{key}”.",
+  "diag.tree-format": "Định dạng cây không xác định “{raw}”. Dùng outline hoặc headings.",
+  "count.trees-one": "1 cây",
+  "count.trees-many": "{count} cây",
+
 };
 
 export default vi;

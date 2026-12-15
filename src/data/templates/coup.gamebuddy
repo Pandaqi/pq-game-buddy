@@ -11,6 +11,9 @@ author: pandaqi
 license: CC-BY-SA-4.0
 format: 1
 
+[tree]
+src: coup-turn
+
 [setup]
 - Shuffle the role deck and deal two face-down cards to each player
 - Give every player two coins

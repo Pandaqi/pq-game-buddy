@@ -66,6 +66,7 @@ House rule: no phones at the table.
 | `[notes]` | free text, stored with the session |
 | `[script <instance>]` | numbered steps: `1. verb: argument` |
 | `[variant <id>]` | optional house rules: `name:`, `players:`, `time:` and free text |
+| `[tree]` | optional turn guide: `src:`, `text:` and `format:` (see below) |
 
 `[rules]` and `[setup]` mount automatically as a **Rules** tool when the template has no `[tool rules]`, so the summary and checklist are visible in the session.
 
@@ -80,6 +81,23 @@ players: 2-3
 time: 20m
 Play to three points instead of five. Skip the setup round.
 ```
+
+### `[tree]`
+
+A `[tree]` block connects a turn guide. It is optional: a template without it shows no **Turn guide** button.
+
+```ini
+[tree]
+src: catan-turn
+```
+
+| Key | Meaning |
+|-----|---------|
+| `src` | a bundled tree id, a URL or path, or the name of a locally imported `.ruletree` file |
+| `text` | the tree outline written inline, kept with its indentation |
+| `format` | `outline` (default) or `headings`; only used with `text` |
+
+`text` wins over `src` when both are present. An empty `[tree]` block is an error. An unknown key, or a `format` other than `outline` or `headings`, is a warning. The block's own two-space indent is removed and the rest is kept, so a child step sits two more spaces in. See [Turn guide](./turn-guide.md).
 
 ### `[game]` keys
 
@@ -152,8 +170,8 @@ Score formula language: names come from category names, lowercased with spaces t
 
 Every problem carries a line number and a severity.
 
-- **Errors** mark the template red: missing `[game] name`, a bad value for a known key. "Start anyway with defaults" is always available.
-- **Warnings** are tolerated: unknown sections, unknown `[game]` keys, duplicate keys or instances, unknown tool keys (with a "did you mean" hint), unknown tools, a higher format version, text before the first section.
+- **Errors** mark the template red: missing `[game] name`, a bad value for a known key, an empty `[tree]` block. "Start anyway with defaults" is always available.
+- **Warnings** are tolerated: unknown sections, unknown `[game]` keys, duplicate keys or instances, unknown tool keys (with a "did you mean" hint), unknown tools, a higher format version, text before the first section, unknown `[tree]` keys and an unknown tree format.
 - **Unknown tools** do not lose data: the session shows an unavailable card and keeps the rest running.
 
 ## Sharing and size
@@ -186,8 +204,9 @@ A mark should read at 20 px: one object, thick strokes, no text. Bundled marks u
 4. Write a short original rules summary in `[rules]`. Never paste rulebook text.
 5. Add a `[setup]` checklist a first-time player can follow.
 6. Add a `[variant <id>]` for any house rule people actually play with. Keep it text only.
-7. Lint with `bun run lint:templates` and test-drive it from the editor.
-8. Keep the file readable: one blank line between sections, comments for anything surprising.
+7. Add a `[tree]` block when the game has a turn guide, then open the guide once from the session.
+8. Lint with `bun run lint:templates` and test-drive it from the editor.
+9. Keep the file readable: one blank line between sections, comments for anything surprising.
 
 ## Round trip
 

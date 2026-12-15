@@ -446,6 +446,19 @@ const pt: Dict = {
   "home.needs-online": "Precisa de internet",
   "selftest.data": "Dicionários carregados: {count}",
   "selftest.data-note": "(dados declarados, não é erro)",
+  // Rules aid: the optional turn guide overlay.
+  "tree.button": "Guia de turno",
+  "tree.title": "Guia de turno",
+  "tree.close": "Fechar",
+  "tree.loading": "A carregar a árvore…",
+  "tree.error": "Não foi possível carregar a árvore.",
+  "tree.untranslated": "Esta árvore ainda não tem tradução. Está a ver o texto em inglês.",
+  "diag.tree-empty": "A secção [tree] precisa de uma linha src ou de um bloco de texto.",
+  "diag.unknown-tree-key": "Chave de árvore desconhecida «{key}».",
+  "diag.tree-format": "Formato de árvore desconhecido «{raw}». Use outline ou headings.",
+  "count.trees-one": "1 árvore",
+  "count.trees-many": "{count} árvores",
+
 };
 
 export default pt;

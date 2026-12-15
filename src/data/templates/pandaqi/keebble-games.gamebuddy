@@ -11,6 +11,9 @@ author: pandaqi
 license: CC-BY-SA-4.0
 format: 1
 
+[tree]
+src: keebble-turn
+
 [setup]
 - Fold a blank sheet in half six times to make 64 cells, or print a generated starting board
 - Each player claims one edge cell as their letter hand and grabs a pen

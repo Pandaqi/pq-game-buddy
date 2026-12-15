@@ -29,11 +29,13 @@ Choose **Open with** and pick Chrome, Firefox, Edge or Safari. You can tick "alw
 
 ## What is different in the single file
 
-Almost nothing. Everything is inside the file: the tools, the templates, the fonts, the interface in all fourteen languages.
+Almost nothing. Everything is inside the file: the tools, the templates, the turn guides, the fonts, the interface in all fourteen languages.
 
 The one exception is the **Words** tool. The full dictionaries are files of the hosted site, and the single file does not carry them. Offline, Words falls back to a short list of about 300 easy words per language and says so on the screen. That list is enough for a word check at the table. It is not a tournament dictionary, and the checker says "not in this list", never "not a word".
 
 The same fallback happens whenever the dictionary cannot be fetched: a copied HTML file, a `file://` page, or no connection.
+
+A template's **Turn guide** works offline too: bundled tree texts, inline trees and imported `.ruletree` files sit on the device. Only a tree that names a URL needs a connection when it opens.
 
 ## Saving, when the browser is strict
 

@@ -12,7 +12,8 @@
   import { readFileText } from './core/share';
   import { storagePersistent } from './core/storage';
   import { allDiagnostics, parseTemplate, resolveTemplate, type Diagnostic, type ResolvedTool, type TemplateVariant } from './core/template/parse';
-  import { assetName, isImageFile, isScriptFile, isSessionFile, isTemplateFile, isThemeFile, isToolFile, rememberAsset } from './core/template/assets';
+  import { assetName, isImageFile, isScriptFile, isSessionFile, isTemplateFile, isThemeFile, isToolFile, isTreeFile, rememberAsset } from './core/template/assets';
+  import { saveTreeFile } from './core/template/tree-files';
   import { applyVariant, rulesFirst, toolsForSession } from './core/template/session-tools';
   import { decodeTemplateLink } from './core/template/share-link';
   import { defaultsFor } from './core/template/schema';
@@ -235,6 +236,7 @@
     const themes = files.filter((file) => isThemeFile(file.name));
     const sessions = files.filter((file) => isSessionFile(file.name));
     const templates = files.filter((file) => isTemplateFile(file.name) && !isThemeFile(file.name));
+    const trees = files.filter((file) => isTreeFile(file.name));
 
     let imagesSaved = 0;
     for (const file of images) {
@@ -299,6 +301,15 @@
       }
     }
 
+    let treesSaved = 0;
+    for (const file of trees) {
+      try {
+        if (saveTreeFile(file.name, await readFileText(file))) treesSaved += 1;
+      } catch {
+        // A tree file that will not read is skipped.
+      }
+    }
+
     let extra = 0;
     for (const [index, file] of templates.entries()) {
       try {
@@ -321,6 +332,7 @@
       const notes: string[] = [];
       if (toolsReady.length) notes.push(countOf('tools', toolsReady.length));
       if (imagesSaved) notes.push(countOf('images', imagesSaved));
+      if (treesSaved) notes.push(countOf('trees', treesSaved));
       if (themeName) notes.push(t('count.theme', { name: themeName }));
       if (extra) notes.push(countOf('imported', extra));
       store.toast(
@@ -334,6 +346,7 @@
     if (toolsReady.length) parts.push(countOf('tools', toolsReady.length));
     if (templates.length) parts.push(countOf('templates', templates.length));
     if (imagesSaved) parts.push(countOf('images', imagesSaved));
+    if (treesSaved) parts.push(countOf('trees', treesSaved));
     if (themeName) parts.push(t('count.theme', { name: themeName }));
     if (!parts.length) {
       if (!sessions.length) {
@@ -347,8 +360,9 @@
   }
 
   /** "1 image" / "4 images": a count that reads right in every language. */
-  function countOf(what: 'images' | 'templates' | 'tools' | 'imported', count: number): string {
+  function countOf(what: 'images' | 'templates' | 'tools' | 'imported' | 'trees', count: number): string {
     if (what === 'images') return count === 1 ? t('count.images-one') : t('count.images-many', { count });
+    if (what === 'trees') return count === 1 ? t('count.trees-one') : t('count.trees-many', { count });
     if (what === 'templates') {
       return count === 1 ? t('count.templates-one') : t('count.templates-many', { count });
     }
@@ -704,7 +718,7 @@
       <input
         type="file"
         multiple
-        accept=".gamebuddy,.gamebuddy-tool,.gamebuddy-theme,.txt,.json,.js,image/svg+xml,image/png,image/jpeg,image/webp"
+        accept=".gamebuddy,.gamebuddy-tool,.gamebuddy-theme,.ruletree,.ruletree.md,.txt,.json,.js,image/svg+xml,image/png,image/jpeg,image/webp"
         onchange={(event) => {
           const input = event.currentTarget as HTMLInputElement;
           const files = Array.from(input.files ?? []);

@@ -11,6 +11,9 @@ author: pandaqi
 license: CC-BY-SA-4.0
 format: 1
 
+[tree]
+src: warhammer-40k-turn
+
 [setup]
 - Agree the points limit and build both armies
 - Set up terrain, then deploy in the agreed pattern

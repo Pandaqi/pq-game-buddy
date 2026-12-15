@@ -11,6 +11,9 @@ author: pandaqi
 license: CC-BY-SA-4.0
 format: 1
 
+[tree]
+src: codenames-turn
+
 [setup]
 - Split into two teams and pick one spymaster per team
 - Generate a board; the spymaster peeks at the key privately

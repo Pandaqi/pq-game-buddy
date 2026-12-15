@@ -11,6 +11,9 @@ author: pandaqi
 license: CC-BY-SA-4.0
 format: 1
 
+[tree]
+src: the-crew-mission
+
 [setup]
 - Shuffle the forty-card deck: 1 to 9 in four colours, plus rockets 1 to 4 as top trumps
 - Reveal the number of task cards the mission asks for

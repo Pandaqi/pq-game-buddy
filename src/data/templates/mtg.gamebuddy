@@ -11,6 +11,9 @@ author: pandaqi
 license: CC-BY-SA-4.0
 format: 1
 
+[tree]
+src: mtg-turn
+
 [setup]
 - Shuffle your decks and draw seven cards
 - Start at 20 life, or 40 in Commander

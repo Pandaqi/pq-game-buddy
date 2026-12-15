@@ -478,6 +478,19 @@ const ko: Dict = {
   "home.needs-online": "인터넷 필요",
   "selftest.data": "불러온 사전: {count}",
   "selftest.data-note": "(선언된 데이터이며 오류가 아닙니다)",
+  // Rules aid: the optional turn guide overlay.
+  "tree.button": "턴 안내",
+  "tree.title": "턴 안내",
+  "tree.close": "닫기",
+  "tree.loading": "트리를 불러오는 중…",
+  "tree.error": "트리를 불러올 수 없습니다.",
+  "tree.untranslated": "이 트리는 아직 번역되지 않았습니다. 영어 텍스트가 표시됩니다.",
+  "diag.tree-empty": "[tree] 섹션에는 src 줄이나 텍스트 블록이 필요합니다.",
+  "diag.unknown-tree-key": "알 수 없는 트리 키 “{key}”입니다.",
+  "diag.tree-format": "알 수 없는 트리 형식 “{raw}”입니다. outline 또는 headings를 사용하세요.",
+  "count.trees-one": "트리 1개",
+  "count.trees-many": "트리 {count}개",
+
 };
 
 export default ko;

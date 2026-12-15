@@ -132,6 +132,31 @@ The Script tool runs a sequence: say this, wait, reveal the roles, start the tim
 
 Numbered steps, one verb each. The verbs are `say`, `wait`, `reveal`, `timer`, `do` and `note`. Add `voice: yes` to read the `say` steps aloud with the voice already on the device.
 
+### Add a turn guide
+
+A game can carry a step-by-step tree that opens during play. The **Turn guide** button appears only when the template has a `[tree]` block. It opens full-screen, follows the app's style, and has its own **Close** button.
+
+```ini
+[tree]
+src: catan-turn
+```
+
+`src` names a bundled tree, a URL or path, or a `.ruletree` file the player imported in Game Buddy.
+
+For a small tree, write it in the template:
+
+```ini
+[tree]
+text: |
+  What do you want to do? @turn
+    Roll the dice
+    Take one action @act
+      Trade
+      Build
+```
+
+Indentation makes children. A template without `[tree]` simply has no guide button. The full rules are in [Turn guide](../reference/turn-guide.md).
+
 ### Give it a face
 
 Templates can show a small drawing on their card. Upload an image with the template, named after it, and it is picked up automatically.

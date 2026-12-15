@@ -11,6 +11,9 @@ author: pandaqi
 license: CC-BY-SA-4.0
 format: 1
 
+[tree]
+src: chess-blitz-turn
+
 [setup]
 - Set up the board with the queen on her own colour
 - Agree on the time control, for example five minutes plus three seconds

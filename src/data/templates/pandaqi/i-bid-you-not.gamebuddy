@@ -11,6 +11,9 @@ author: pandaqi
 license: CC-BY-SA-4.0
 format: 1
 
+[tree]
+src: i-bid-you-not-turn
+
 [setup]
 - Shuffle the deck and place the top card faceup: it is the opening offer
 - Deal the remaining cards until the deck is empty

@@ -11,6 +11,9 @@ author: pandaqi
 license: CC-BY-SA-4.0
 format: 1
 
+[tree]
+src: kitchen-rush-timers-turn
+
 [setup]
 - Give every player their four hourglasses
 - Shuffle the order deck and deal the opening orders

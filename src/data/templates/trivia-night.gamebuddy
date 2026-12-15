@@ -11,6 +11,9 @@ author: pandaqi
 license: CC-BY-SA-4.0
 format: 1
 
+[tree]
+src: trivia-night-round
+
 [setup]
 - Pick a quizmaster who does not score
 - Split the room into teams and enter them in the score sheet

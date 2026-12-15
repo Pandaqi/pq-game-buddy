@@ -19,6 +19,8 @@ A community template is a `.gamebuddy` file that ships inside Game Buddy. It is 
 - **Honest player count and length.** The gallery filters on both.
 - **Licence.** Add `license:` in `[game]` when the summary comes from a source that asks for attribution. The linter and play log show it.
 
+A template may add a `[tree]` block for a turn guide. Write the tree inline with `text:`, or name a bundled tree id; a URL or a local `.ruletree` file belongs to the player. See [Turn guide](./turn-guide.md).
+
 A community template may ship its own mark: put `my-game.icon.svg` beside `my-game.gamebuddy` and use `icon: my-game` in the template. The same 24 px grid and stroke weight as the bundled marks applies. The file is compiled in, never fetched.
 
 Community files carry the `community` tag automatically, so the gallery can tell them apart. They appear in the same list, start the same way and export the same way. There is no separate runtime and no download step.

@@ -11,6 +11,9 @@ author: pandaqi
 license: CC-BY-SA-4.0
 format: 1
 
+[tree]
+src: wingspan-turn
+
 [setup]
 - Give every player a player mat, eight action cubes and five food
 - Deal five bird cards and two bonus cards; keep three birds and one bonus

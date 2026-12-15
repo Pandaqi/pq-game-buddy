@@ -11,6 +11,9 @@ author: pandaqi
 license: CC-BY-SA-4.0
 format: 1
 
+[tree]
+src: dominion-turn
+
 [setup]
 - Lay out ten kingdom cards plus the base treasures and victory cards
 - Give every player a starting deck: seven coppers and three estates

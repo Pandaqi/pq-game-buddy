@@ -520,6 +520,19 @@ const fr: Dict = {
   "home.needs-online": "Internet requis",
   "selftest.data": "Dictionnaires chargés : {count}",
   "selftest.data-note": "(données annoncées, pas un défaut)",
+  // Rules aid: the optional turn guide overlay.
+  "tree.button": "Guide de tour",
+  "tree.title": "Guide de tour",
+  "tree.close": "Fermer",
+  "tree.loading": "Chargement de l’arbre…",
+  "tree.error": "L’arbre n’a pas pu être chargé.",
+  "tree.untranslated": "Cet arbre n’est pas encore traduit. Vous voyez le texte en anglais.",
+  "diag.tree-empty": "La section [tree] a besoin d’une ligne src ou d’un bloc de texte.",
+  "diag.unknown-tree-key": "Clé d’arbre inconnue « {key} ».",
+  "diag.tree-format": "Format d’arbre inconnu « {raw} ». Utilisez outline ou headings.",
+  "count.trees-one": "1 arbre",
+  "count.trees-many": "{count} arbres",
+
 };
 
 export default fr;

@@ -11,6 +11,9 @@ author: pandaqi
 license: CC-BY-SA-4.0
 format: 1
 
+[tree]
+src: phase-10-turn
+
 [setup]
 - Shuffle the deck and deal ten cards to each player
 - Turn one card face up for the discard pile

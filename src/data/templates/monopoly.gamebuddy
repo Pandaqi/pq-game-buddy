@@ -11,6 +11,9 @@ author: pandaqi
 license: CC-BY-SA-4.0
 format: 1
 
+[tree]
+src: monopoly-turn
+
 [setup]
 - Give every player 1500 in cash
 - Shuffle the chance and community chest decks

@@ -11,6 +11,9 @@ author: pandaqi
 license: CC-BY-SA-4.0
 format: 1
 
+[tree]
+src: dominoes-turn
+
 [setup]
 - Shuffle the double-six set face down
 - Deal seven tiles each, hidden

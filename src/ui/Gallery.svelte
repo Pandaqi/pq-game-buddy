@@ -303,7 +303,7 @@
       <input
         type="file"
         multiple
-        accept=".gamebuddy,.gamebuddy-theme,.txt,.json,image/svg+xml,image/png,image/jpeg,image/webp"
+        accept=".gamebuddy,.gamebuddy-theme,.ruletree,.ruletree.md,.txt,.json,image/svg+xml,image/png,image/jpeg,image/webp"
         onchange={(event) => {
           const input = event.currentTarget as HTMLInputElement;
           const files = Array.from(input.files ?? []);

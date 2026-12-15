@@ -481,6 +481,19 @@ const ja: Dict = {
   "home.needs-online": "インターネットが必要",
   "selftest.data": "読み込んだ辞書: {count}",
   "selftest.data-note": "（宣言されたデータで、不具合ではありません）",
+  // Rules aid: the optional turn guide overlay.
+  "tree.button": "ターンガイド",
+  "tree.title": "ターンガイド",
+  "tree.close": "閉じる",
+  "tree.loading": "ツリーを読み込んでいます…",
+  "tree.error": "ツリーを読み込めませんでした。",
+  "tree.untranslated": "このツリーはまだ翻訳されていません。英語のテキストが表示されます。",
+  "diag.tree-empty": "[tree] セクションには src 行またはテキストブロックが必要です。",
+  "diag.unknown-tree-key": "不明なツリーキー「{key}」です。",
+  "diag.tree-format": "不明なツリー形式「{raw}」です。outline または headings を使ってください。",
+  "count.trees-one": "1 本のツリー",
+  "count.trees-many": "{count} 本のツリー",
+
 };
 
 export default ja;

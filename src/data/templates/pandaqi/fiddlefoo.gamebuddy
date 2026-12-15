@@ -11,6 +11,9 @@ author: pandaqi
 license: CC-BY-SA-4.0
 format: 1
 
+[tree]
+src: fiddlefoo-turn
+
 [setup]
 - Place one random card of each colour in a 2x2 square: the start of the shared map
 - Shuffle the rest into a draw pile

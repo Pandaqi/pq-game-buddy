@@ -11,6 +11,9 @@ author: pandaqi
 license: CC-BY-SA-4.0
 format: 1
 
+[tree]
+src: exploding-kittens-turn
+
 [setup]
 - Remove the Exploding Kittens and Defuses, then deal seven cards each
 - Give every player one Defuse; shuffle the rest back in

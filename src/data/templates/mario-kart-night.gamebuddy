@@ -11,6 +11,9 @@ author: pandaqi
 license: CC-BY-SA-4.0
 format: 1
 
+[tree]
+src: mario-kart-night-round
+
 [setup]
 - Agree the number of races and the points for each finishing place
 - Draw the cup with the bracket tool, or skip it for a simple points night

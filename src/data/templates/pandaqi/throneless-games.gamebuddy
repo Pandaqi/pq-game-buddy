@@ -11,6 +11,9 @@ author: pandaqi
 license: CC-BY-SA-4.0
 format: 1
 
+[tree]
+src: throneless-games-round
+
 [setup]
 - Pick Smallseat (Animals), Queenseat (Princesses), Kingseat (Princes) or Kaizerseat (Seekers), and print its cards
 - Smallseat: pick one Animal per player, choose a Teller who starts without cards, and deal the deck to the Candidates; leftovers go to the Teller

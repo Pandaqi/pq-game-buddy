@@ -23,6 +23,7 @@ import { KEYS, readJson, storage, writeJson } from './storage';
 import type { PresetValues } from './template/schema';
 import { withDefaults } from './template/schema';
 import { serializeTemplate } from './template/serialize';
+import { parseTemplate } from './template/parse';
 import { toolFileDefinition, toolSchema } from './tool-file';
 import { clock } from './ticker';
 import { createUndo, type UndoApi } from './undo';
@@ -462,6 +463,7 @@ class SessionStore {
         : values;
       return { toolId: entry.toolId, instanceId: entry.id, values: kept };
     });
+    const tree = session.templateText ? parseTemplate(session.templateText).template.tree : undefined;
     const spec = {
       game: {
         name: session.gameName,
@@ -472,6 +474,9 @@ class SessionStore {
         format: 1,
       },
       players,
+      ...(tree
+        ? { tree: { src: tree.src || undefined, text: tree.text || undefined, format: tree.format } }
+        : {}),
       tools,
     };
     return serializeTemplate(spec, (id) => toolSchema(id));

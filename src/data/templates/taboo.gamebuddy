@@ -11,6 +11,9 @@ author: pandaqi
 license: CC-BY-SA-4.0
 format: 1
 
+[tree]
+src: taboo-turn
+
 [setup]
 - Split into two teams and shuffle the card deck
 - Agree the round length, one minute is usual

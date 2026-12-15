@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import type { Component } from 'svelte';
   import { seatVars } from '../core/colour';
   import { createDisplayChannel, displayUrl } from '../core/display';
   import { language, t } from '../core/i18n.svelte';
@@ -14,6 +15,8 @@
   import { assetMark } from '../core/template/assets';
   import { exportToolFile, isInstalledToolFile, toolFileDefinition } from '../core/tool-file';
   import { shareTooLong, templateShareUrl } from '../core/template/share-link';
+  import { TREES_ENABLED, loadTreePanel } from '../core/tree/available';
+  import { mark } from '../core/ui/icons';
   import Confetti from '../core/ui/Confetti.svelte';
   import PlayerChip from '../core/ui/PlayerChip.svelte';
   import Sheet from '../core/ui/Sheet.svelte';
@@ -31,6 +34,8 @@
   let qrImage = $state('');
   let qrError = $state('');
   let forgetOnClose = $state(false);
+  let treeOpen = $state(false);
+  let TreePanel = $state<Component<any> | null>(null);
   const display = createDisplayChannel();
 
   // Feed the display tab: no network, just a broadcast of the active tool's state.
@@ -52,12 +57,30 @@
    * The game's own page, from the `source:` line its template carries. The template text is
    * stored in the session, so this needs no extra field and covers imports as well.
    */
-  const sourceUrl = $derived.by(() => {
+  const parsedTemplate = $derived.by(() => {
     const text = session?.templateText;
-    if (!text) return '';
-    const url = parseTemplate(text).template.game.source ?? '';
+    return text ? parseTemplate(text).template : null;
+  });
+  const sourceUrl = $derived.by(() => {
+    const url = parsedTemplate?.game.source ?? '';
     return /^https?:\/\//.test(url) ? url : '';
   });
+  /** The template's optional [tree] block; absent means no guide button at all. */
+  const treeSpec = $derived(parsedTemplate?.tree ?? null);
+
+  async function openTree(): Promise<void> {
+    if (!treeSpec || !TREES_ENABLED) return;
+    if (TreePanel) {
+      treeOpen = true;
+      return;
+    }
+    try {
+      TreePanel = await loadTreePanel();
+      treeOpen = true;
+    } catch {
+      store.toast(t('tree.error'), 'error');
+    }
+  }
 
   /** Seat names as this language says them: a generated seat is translated here. */
   const players = $derived(store.players());
@@ -355,7 +378,15 @@
           : t('session.tool-count-many', { count: entries.length })}
       </p>
     </div>
-    <button type="button" class="menu" onclick={() => (menuOpen = true)} aria-label={t('session.menu')}>⋯</button>
+    <div class="head-actions">
+      {#if TREES_ENABLED && treeSpec}
+        <button type="button" class="tree-button" onclick={openTree} aria-haspopup="dialog">
+          <span class="tree-button-mark" aria-hidden="true">{@html mark('guide')}</span>
+          {t('tree.button')}
+        </button>
+      {/if}
+      <button type="button" class="menu" onclick={() => (menuOpen = true)} aria-label={t('session.menu')}>⋯</button>
+    </div>
   </header>
 
   {#if entry && seats !== 'none'}
@@ -610,6 +641,11 @@
   </Sheet>
 {/if}
 
+{#if treeOpen && treeSpec && TreePanel}
+  {@const Guide = TreePanel}
+  <Guide tree={treeSpec} onclose={() => (treeOpen = false)} />
+{/if}
+
 <style>
   /* A strip, then the tool owns the screen, full-bleed: it gets the width there is
      and the blocks inside it are the only cards. The shell's header folds away above
@@ -651,6 +687,31 @@
   }
   .small {
     font-size: var(--text-sm);
+  }
+  .head-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    flex: none;
+  }
+  .tree-button {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 48px;
+    padding: 0 var(--space-4) 0 var(--space-3);
+    background: var(--accent-soft);
+    color: var(--accent-deep);
+    font-size: var(--text-sm);
+    white-space: nowrap;
+  }
+  .tree-button-mark {
+    display: inline-grid;
+    place-items: center;
+  }
+  .tree-button-mark :global(svg) {
+    width: 21px;
+    height: 21px;
   }
   .menu {
     min-width: 48px;

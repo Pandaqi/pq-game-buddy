@@ -39,6 +39,9 @@
   "engines": {
     "node": ">=18"
   },
+  "dependencies": {
+    "@pandaqi/pq-rules-aid": "^1.0.0"
+  },
   "scripts": {
     "dev": "bun ./scripts/dev.ts",
     "gen": "bun ./scripts/gen-manifest.ts",
@@ -47,6 +50,7 @@
     "build": "bun ./scripts/build.ts",
     "build:site": "bun ./scripts/build.ts --mode=site",
     "build:single": "bun ./scripts/build.ts --mode=single",
+    "build:without-rules-aid": "bun ./scripts/build.ts --without-rules-aid",
     "typecheck": "bun x tsc --noEmit && bun x svelte-check --tsconfig ./tsconfig.json --threshold warning",
     "test": "bun test",
     "lint:templates": "bun ./scripts/lint-templates.ts",
