@@ -56,7 +56,7 @@ The run does this:
 
 | Download | What it is |
 | --- | --- |
-| `pq-game-buddy-<version>.html` | The whole app in one file. Double-click it: it works from disk, offline. |
+| `pq-game-buddy.html` | The whole app in one file. Double-click it: it works from disk, offline. It keeps this version-free name so the stable link `https://github.com/Pandaqi/pq-game-buddy/releases/latest/download/pq-game-buddy.html` always serves the newest one. |
 | `pq-game-buddy-<version>-hosted.zip` | The hosted build. Serve the folder from any static host. |
 | `pq-game-buddy-<version>-site.zip` | The hosted build plus a page per tool and per template, a sitemap and the template catalogue. |
 
@@ -120,7 +120,7 @@ The app is its own Cloudflare Pages project (`pandaqi-game-buddy`), connected to
 4. Check the live site over HTTPS: home, one tool, one template, one download.
 5. Install the hosted build, open it once online, then go offline and reopen it. Home and the last-used tool must load. Reload while online and confirm the version in Settings changes, proving the worker is network-first.
 6. Check the About panel credits the data sources and shows the right version.
-7. Confirm the download link serves `pq-game-buddy.html` with a sensible filename.
+7. Open `https://github.com/Pandaqi/pq-game-buddy/releases/latest/download/pq-game-buddy.html` and confirm it downloads a file called `pq-game-buddy.html`.
 8. Open `https://buddy.pandaqi.com/sitemap.xml` and one template page. Every URL must answer, and the canonical URL must be the deployed origin. Submit the sitemap once.
 
 ## 7. Checks a person must do

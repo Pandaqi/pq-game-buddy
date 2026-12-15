@@ -16,8 +16,8 @@ The installed version keeps a copy of the app on the device. When you are online
 
 The whole app is also built as a single HTML file. No folder, no install, no server. Copy it anywhere and double-click it.
 
-1. Go to **[buddy.pandaqi.com/pq-game-buddy.html](https://buddy.pandaqi.com/pq-game-buddy.html)**.
-2. Let your browser download the file. It is called `pq-game-buddy.html`.
+1. Go to **[the download link](https://github.com/Pandaqi/pq-game-buddy/releases/latest/download/pq-game-buddy.html)**.
+2. Your browser saves it as `pq-game-buddy.html`. That link always gives the newest version.
 3. Put it wherever you keep things: the desktop, a USB stick, a folder called Game Night, a cloud drive.
 4. Double-click it. It opens in your browser and works.
 

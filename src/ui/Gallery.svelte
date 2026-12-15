@@ -279,7 +279,7 @@
           </button>
           <button
             type="button"
-            class="star"
+            class="star icon"
             class:on={favourites.includes(template.id)}
             aria-label={favourites.includes(template.id)
               ? t('gallery.unfavourite', { name: template.name })

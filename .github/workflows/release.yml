@@ -141,11 +141,14 @@ jobs:
           bun run build:site
           cp -r dist release/site
           bun run build:single
-          cp dist/index.html "release/pq-game-buddy-$VERSION.html"
+          # The one-file build gets a version-free name on purpose. That name is the
+          # stable download link (releases/latest/download/pq-game-buddy.html), so the
+          # README and the docs never have to change after a release.
+          cp dist/index.html "release/pq-game-buddy.html"
           cd release
           zip -q -r "pq-game-buddy-$VERSION-hosted.zip" hosted
           zip -q -r "pq-game-buddy-$VERSION-site.zip" site
-          test -s "pq-game-buddy-$VERSION.html"
+          test -s "pq-game-buddy.html"
           test -s "pq-game-buddy-$VERSION-hosted.zip"
           test -s "pq-game-buddy-$VERSION-site.zip"
           ls -lh .
@@ -168,6 +171,6 @@ jobs:
           gh release create "v$VERSION" \
             --title "Game Buddy v$VERSION" \
             --generate-notes \
-            "release/pq-game-buddy-$VERSION.html#One file: open it and play" \
+            "release/pq-game-buddy.html#One file: open it and play" \
             "release/pq-game-buddy-$VERSION-hosted.zip#Hosted build" \
             "release/pq-game-buddy-$VERSION-site.zip#Site build: a page per tool and template"
