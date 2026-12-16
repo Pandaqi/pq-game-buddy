@@ -57,7 +57,7 @@ There is also a **play log** (search, win rates, CSV/JSON export), **display mod
 
 > 🎲 INCLUDING: Catan, Ticket to Ride, 7 Wonders, Wingspan, Azul, Splendor, Dominion, Terraforming Mars, Spirit Island, Uno, Coup, Love Letter, Hanabi, Skull, Decrypto, Dixit, poker, chess, Yahtzee, Phase 10, Perudo, Farkle, Darts, Scrabble, Boggle, Bananagrams, Codenames, Just One, Scattergories, Werewolf, Secret Hitler, Avalon, Wavelength, Charades, Monikers, Spyfall, Taboo, Mario Kart night, Smash night, Jackbox night, speedrun practice, D&D 5e, Gloomhaven, Betrayal, and 20 templates for Pandaqi's own games.
 
-Each template carries its own settings, a short rules summary in original words, a setup checklist and a source link. Bundled templates also connect a **turn guide**: a [pq-rules-aid](https://rulesaid.pandaqi.com) tree that opens in a full-screen overlay, one step at a time. Its interface follows all fourteen Game Buddy languages; the bundled tree texts are translated in seven (English, Dutch, German, Spanish, French, Italian and Portuguese), and the other languages show the English tree with a note.
+Each template carries its own settings, a short rules summary in original words, a setup checklist and a source link. Bundled templates also connect a **turn guide**: a [pq-rules-aid](https://rulesaid.pandaqi.com) tree that opens in a full-screen overlay, one step at a time. Its interface and all 100 bundled tree texts are translated in all fourteen Game Buddy languages.
 
 ![The template gallery: search, the Pandaqi, Favourites and Recent filters, and cards for 7 Wonders and Azul](docs/screenshots/gallery.webp)
 

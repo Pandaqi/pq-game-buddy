@@ -16,7 +16,7 @@ function isBareName(value: string): boolean {
 }
 
 export function bundledIdFor(src: string, ids: readonly string[]): string | undefined {
-  const trimmed = src.trim();
+  const trimmed = src.trim().toLowerCase();
   if (!isBareName(trimmed)) return undefined;
   if (ids.includes(trimmed)) return trimmed;
   const base = trimmed.replace(/\.ruletree(\.md)?$/i, '');

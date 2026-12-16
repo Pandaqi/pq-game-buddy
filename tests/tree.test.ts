@@ -5,7 +5,8 @@ import { serializeTemplate } from '../src/core/template/serialize';
 import { findTreeFile, listTreeFiles, saveTreeFile } from '../src/core/template/tree-files';
 import { bundledIdFor, resolveTreeSource } from '../src/core/tree/resolve';
 import { removeKey, KEYS } from '../src/core/storage';
-import { bundledTreeIds } from '../src/data/trees.generated';
+import { bundledTreeIds, treeLoaders } from '../src/data/trees.generated';
+import { mountRulesAid } from '../src/core/tree/engine';
 import { templateTexts as part0 } from '../src/data/template-text/part-0.generated';
 import { templateTexts as part1 } from '../src/data/template-text/part-1.generated';
 import { templateTexts as part2 } from '../src/data/template-text/part-2.generated';
@@ -99,6 +100,31 @@ describe('bundled templates and trees', () => {
     expect(bundledTreeIds).toContain('catan-turn');
     expect(withTree.filter((item) => item.tree?.src).length).toBeGreaterThanOrEqual(86);
   });
+
+  test('every bundled tree carries all 14 interface languages', async () => {
+    const codes = ['de', 'en', 'es', 'fr', 'id', 'it', 'ja', 'ko', 'nl', 'pl', 'pt', 'tr', 'vi', 'zh'];
+    for (const id of bundledTreeIds) {
+      const texts = await treeLoaders[id]();
+      expect(Object.keys(texts).sort()).toEqual(codes);
+      expect(texts.en.length).toBeGreaterThan(0);
+    }
+  });
+});
+
+describe('turn guide mount', () => {
+  test('mounts a bundled tree through the library in the active language', async () => {
+    const host = document.createElement('div');
+    document.body.append(host);
+    const mounted = await mountRulesAid({ host, locale: 'nl', tree: { src: 'catan-turn', text: '' } });
+    expect(host.querySelector('.pq-tree-svg')).not.toBeNull();
+    expect(host.querySelectorAll('.pq-toolbar button').length).toBeGreaterThan(0);
+    const style = document.getElementById('pq-rules-aid-style');
+    expect(style?.textContent).toContain('.pq-toolbar');
+    expect(host.textContent).toContain('Catan');
+    mounted.destroy();
+    expect(host.querySelector('.pq-tree-svg')).toBeNull();
+    host.remove();
+  });
 });
 
 describe('tree source resolution', () => {
@@ -107,6 +133,8 @@ describe('tree source resolution', () => {
   test('a bare id and an id with a tree suffix resolve to the bundled tree', () => {
     expect(resolveTreeSource('catan-turn', ids)).toEqual({ kind: 'bundled', id: 'catan-turn' });
     expect(resolveTreeSource(' catan-turn.ruletree ', ids)).toEqual({ kind: 'bundled', id: 'catan-turn' });
+    expect(resolveTreeSource('Catan-Turn', ids)).toEqual({ kind: 'bundled', id: 'catan-turn' });
+    expect(bundledIdFor('Catan-Turn.RULETREE', ids)).toBe('catan-turn');
     expect(bundledIdFor('trees/catan-turn', ids)).toBeUndefined();
   });
 

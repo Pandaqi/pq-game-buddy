@@ -50,7 +50,7 @@ Local tree files arrive through the normal drop zone or file picker, beside a te
 ## Languages
 
 - The guide calls `loadMessages(code)` with the active Game Buddy language. All 14 Game Buddy languages have interface strings.
-- A bundled tree carries text for the languages that have a tree file (7 today: English, Dutch, German, Spanish, French, Italian and Portuguese). Any other language gets the English tree and the `tree.untranslated` note.
+- Every bundled tree carries text in all 14 Game Buddy languages. If a future tree is missing a language, it gets the English text and the `tree.untranslated` note.
 - A stored file is matched with language variants in the same way.
 - A URL or path tree is fetched by the library, which asks for the localized variant and falls back to the base file.
 - Session words (`tree.button`, `tree.title`, `tree.close`, `tree.loading`, `tree.error`, `tree.untranslated`, `diag.tree-*`, `count.trees-*`) live in `src/core/locales/`.
@@ -85,14 +85,14 @@ When the package is missing, `bun run gen` logs a warning and writes an empty in
 bun run build:without-rules-aid
 ```
 
-`scripts/build.ts` uses a plugin that swaps `src/core/tree/available.ts` for a stub with `TREES_ENABLED = false` and a rejecting `loadTreePanel()`. That build has no `TurnGuide` chunk, no library chunk, no library language chunks and no tree-text chunks. Measured: 81 lazy chunks, 562.0 KB in total, largest 16.4 KB. The normal build has 197 chunks, 912.9 KB in total, largest 48.3 KB.
+`scripts/build.ts` uses a plugin that swaps `src/core/tree/available.ts` for a stub with `TREES_ENABLED = false` and a rejecting `loadTreePanel()`. That build has no `TurnGuide` chunk, no library chunk, no library language chunks and no tree-text chunks. Measured: 81 lazy chunks, 562.0 KB in total, largest 16.4 KB. The normal build has 197 chunks, 1253.3 KB in total, largest 49.3 KB.
 
 ## Budgets
 
 The optional library adds lazy chunks only. The first visit stays at 113.5 KB gzipped, inside the 180 KB budget.
 
 - One chunk: 26 KB → 50 KB. The library core chunk is 48.3 KB (49,471 bytes); 1.7 KB is left for a patch release.
-- All deferred chunks: 620 KB → 960 KB. 558.6 KB before + 48.3 KB library core + 59.5 KB library interface languages (14 chunks, 4.0–4.6 KB each) + 14.8 KB overlay, engine, loader map and themed stylesheet + 228.3 KB bundled tree texts (100 chunks, largest 3.7 KB) + 3.4 KB `[tree]` lines in the 86 templates = 912.9 KB; measured 912.9 KB (934,782 bytes). The 47.1 KB left is room for more tree texts or interface languages.
+- All deferred chunks: 960 KB → 1280 KB. The 14-language tree texts raised the total from 912.9 KB (934,782 bytes) to 1253.3 KB (1,283,340 bytes): 714 new tree translation files across 100 tree chunks add about 339.4 KB, and the voice callout code adds about 1.0 KB to the library core (48.3 → 49.3 KB). 912.9 + 339.4 + 1.0 = 1253.3 KB; measured 1253.3 KB (1,283,340 bytes). The 26.7 KB left is room for a few more tree texts or interface languages. The per-chunk ceiling stayed at 50 KB: the largest chunk is the library core at 49.3 KB (50,440 bytes), 0.7 KB under the ceiling.
 
 The arithmetic sits next to the constants in `scripts/build.ts`.
 
