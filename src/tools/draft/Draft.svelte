@@ -265,7 +265,7 @@
     margin: 0;
     font-size: clamp(2.5rem, 16vw, 4rem);
     font-weight: 800;
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: lining-nums tabular-nums;
     line-height: 1;
   }
   .clock.pulse {
@@ -339,7 +339,7 @@
   .pick {
     font-size: var(--text-xs);
     color: var(--text-dim);
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: lining-nums tabular-nums;
   }
   .name {
     font-size: var(--text-sm);

@@ -31,7 +31,7 @@
     margin: 0;
     font-size: clamp(3rem, 20vw, 6rem);
     font-weight: 800;
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: lining-nums tabular-nums;
   }
   button {
     min-width: 12rem;

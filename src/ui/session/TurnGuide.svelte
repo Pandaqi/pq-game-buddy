@@ -4,9 +4,9 @@
    * tree gets the whole screen on a phone and one clear button closes it again.
    */
   import { onMount } from 'svelte';
-  import { trapFocus } from '../core/dom';
-  import { language, t } from '../core/i18n.svelte';
-  import { mountRulesAid, type MountedRulesAid, type TreeSpec } from '../core/tree/engine';
+  import { trapFocus } from '../../core/dom';
+  import { language, t } from '../../core/i18n.svelte';
+  import { mountRulesAid, type MountedRulesAid, type TreeSpec } from '../../core/tree/engine';
 
   let { tree, onclose }: { tree: TreeSpec; onclose: () => void } = $props();
 
@@ -158,6 +158,11 @@
   /* The guide follows Game Buddy's tokens; the library's own theme panel would fight them. */
   .turn-guide :global(.pq-toolbar button[data-action="settings"]) {
     display: none;
+  }
+  /* Published rules-aid 1.0.0 loses the primary fill on its toolbar button. Drop this after 1.0.0. */
+  .turn-guide :global(.pq-toolbar button.pq-button--primary) {
+    background: var(--pq-tree-accent);
+    color: var(--pq-tree-on-accent);
   }
   .guide-body {
     position: relative;

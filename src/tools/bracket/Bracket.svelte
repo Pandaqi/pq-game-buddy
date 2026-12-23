@@ -301,7 +301,7 @@
     background: var(--surface);
     color: var(--text);
     text-align: center;
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: lining-nums tabular-nums;
   }
   .dash {
     color: var(--text-dim);
@@ -357,7 +357,7 @@
   .seed {
     min-width: 1.5rem;
     color: var(--text-dim);
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: lining-nums tabular-nums;
     text-align: right;
   }
   .entrants input {

@@ -12,6 +12,6 @@ let panel: Promise<Component<any>> | null = null;
 
 /** The overlay is a chunk of its own: only tapping the guide fetches it. */
 export function loadTreePanel(): Promise<Component<any>> {
-  panel ??= import('../../ui/TurnGuide.svelte').then((module) => module.default);
+  panel ??= import('../../ui/session/TurnGuide.svelte').then((module) => module.default);
   return panel;
 }

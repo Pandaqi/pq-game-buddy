@@ -202,7 +202,7 @@
   .num {
     font-size: var(--text-xl);
     font-weight: 800;
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: lining-nums tabular-nums;
   }
   .label {
     font-size: var(--text-xs);
@@ -260,7 +260,7 @@
     border-radius: var(--radius-sm);
     background: var(--surface-2);
     font-weight: 700;
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: lining-nums tabular-nums;
   }
   .cards.big .card {
     min-width: 64px;

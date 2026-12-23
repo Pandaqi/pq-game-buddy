@@ -75,7 +75,7 @@
     text-align: center;
     font-size: clamp(3rem, 18vw, 5rem);
     font-weight: 800;
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: lining-nums tabular-nums;
     padding: var(--space-2);
     border-radius: var(--radius-lg);
     background: var(--surface-2);

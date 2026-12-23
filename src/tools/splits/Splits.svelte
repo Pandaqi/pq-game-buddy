@@ -100,7 +100,7 @@
   {:else}
     <EmptyState title={t('splits.empty-title')} body={t('splits.empty-body')}>
       {#snippet action()}
-        <button type="button" onclick={openSettings}>{t('splits.add-splits')}</button>
+        <button type="button" class="primary" onclick={openSettings}>{t('splits.add-splits')}</button>
       {/snippet}
     </EmptyState>
   {/if}
@@ -159,7 +159,7 @@
     text-align: center;
     font-size: clamp(2.6rem, 18vw, 5rem);
     font-weight: 800;
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: lining-nums tabular-nums;
     line-height: 1;
     letter-spacing: -0.02em;
   }
@@ -186,7 +186,7 @@
     padding: var(--space-1) var(--space-3);
     border-radius: var(--radius);
     background: var(--surface);
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: lining-nums tabular-nums;
   }
   .list li.current {
     background: var(--accent-soft);

@@ -55,7 +55,7 @@ The **Game menu** holds everything that is not the game itself. Here is each ite
 |------|--------------|
 | Copy summary | Puts a plain-text summary of the game on your clipboard, ready to paste into a chat |
 | Print this game | Prints the current tool: a score sheet, bracket, rules card or splits table |
-| Open display view | Opens a second tab with only the big readout, for a TV or a projector |
+| Open display view | Opens a second tab for a TV or a projector. Scores show as a large leaderboard |
 | Save as template | Turns this game into a reusable `.gamebuddy` file |
 | Share as link | Copies a link that carries the whole game setup in the address |
 | Game page | Opens the template's own page on the hosted site, when there is one |
@@ -99,7 +99,7 @@ Closing a game keeps it saved. The finish sheet has a separate box if you also w
 
 ## The things people ask on the first night
 
-**The top bar disappeared.** It folds away over a tool so the numbers get the space. The small button at the top brings it back.
+**The top bar is gone during a game.** That gives the numbers the space. The Game Buddy badge next to the game name takes you home. Sound, language and settings are in the ⋯ menu.
 
 **Two people scored at once.** Undo the last step and enter them again. The undo label names the player and the amount, so it is easy to spot.
 

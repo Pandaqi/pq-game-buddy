@@ -48,7 +48,7 @@
       body={t('script.empty-body')}
     >
       {#snippet action()}
-        <button type="button" onclick={openEditor}>{t('script.write-first')}</button>
+        <button type="button" class="primary" onclick={openEditor}>{t('script.write-first')}</button>
       {/snippet}
     </EmptyState>
   {:else}

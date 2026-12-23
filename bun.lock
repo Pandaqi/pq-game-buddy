@@ -4,6 +4,9 @@
   "workspaces": {
     "": {
       "name": "pq-game-buddy",
+      "dependencies": {
+        "@pandaqi/pq-rules-aid": "^1.0.0",
+      },
       "devDependencies": {
         "@happy-dom/global-registrator": "^15.11.7",
         "@types/bun": "^1.1.14",
@@ -128,6 +131,8 @@
     "@jridgewell/sourcemap-codec": ["@jridgewell/sourcemap-codec@1.6.0", "", {}, "sha512-T7jf+5zgsZHwNJ4lvQ7/aezbyk0nNX+zJVWpmHA7VYsEx7a7qr5Rg5IbtJFqkgze5Y2sruq1RUY8Q837Od7iFw=="],
 
     "@jridgewell/trace-mapping": ["@jridgewell/trace-mapping@0.3.31", "", { "dependencies": { "@jridgewell/resolve-uri": "^3.1.0", "@jridgewell/sourcemap-codec": "^1.4.14" } }, "sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw=="],
+
+    "@pandaqi/pq-rules-aid": ["@pandaqi/pq-rules-aid@1.0.0", "", {}, "sha512-quwu6rOw4fzBS/sOF7Rdt5khqjVGGeiL95gpNOQcHJPq6lozSWUibHeW6rEWoQ7XlLI6VAH+KWlk42wCtBCoqg=="],
 
     "@rollup/rollup-android-arm-eabi": ["@rollup/rollup-android-arm-eabi@4.70.0", "", { "os": "android", "cpu": "arm" }, "sha512-GvblXKeO/rBZ4swnV598HlKjmdAx2W7GRP2qhl6I2gRrezdhbeSRsqBeIKuJt73QeuJ/JiHvvlJyRxs8GKlQyg=="],
 

@@ -11,6 +11,7 @@
   import { templateIdUrl } from '../core/template/share-link';
   import { applyVariant, rulesFirst, toolsForSession } from '../core/template/session-tools';
   import { ensureTemplateMarks, templateMarkLazy, templateMarksVersion } from '../core/ui/marks.svelte';
+  import { templateFacts, toolNames } from '../core/ui/template-meta';
   import SeatNames from '../core/ui/SeatNames.svelte';
   import Sheet from '../core/ui/Sheet.svelte';
   import { listTemplates, templateText, type TemplateSummary } from '../data/templates';
@@ -31,6 +32,8 @@
   let chosenVariants = $state<TemplateVariant[]>([]);
   let variantId = $state('');
   let seatDraft = $state<string[]>([]);
+  let showFilters = $state(false);
+  const narrowed = $derived([playersFilter, timeFilter, tagFilter].filter((value) => value !== 'any').length);
   let imports = $state<RecentImport[]>(listRecentImports());
   let {
     onupload,
@@ -215,7 +218,17 @@
         <button type="button" class:active={mode === item[0]} onclick={() => (mode = item[0] as typeof mode)}>{item[1]}</button>
       {/each}
     </div>
-    <div class="selects">
+    <div class="filter-bar">
+      <button
+        type="button"
+        class="filter-toggle"
+        aria-expanded={showFilters}
+        aria-controls="gallery-selects"
+        onclick={() => (showFilters = !showFilters)}
+      >{t('gallery.filters')}{narrowed ? ` (${narrowed})` : ''}</button>
+      <button type="button" class="surprise" onclick={surprise}>{t('gallery.surprise')}</button>
+    </div>
+    <div class="selects" id="gallery-selects" class:open={showFilters}>
       <label class="field">
         <span>{t('gallery.players')}</span>
         <select bind:value={playersFilter}>
@@ -243,7 +256,6 @@
           {/each}
         </select>
       </label>
-      <button type="button" class="surprise" onclick={surprise}>{t('gallery.surprise')}</button>
     </div>
   </div>
 
@@ -270,12 +282,8 @@
               <span class="card-mark" aria-hidden="true">{@html iconOf(template)}</span>
               <span class="title">{template.name}</span>
             </span>
-            <span class="meta">
-              {template.players
-                ? t('home.players', { count: template.players })
-                : t('home.any-players')}{#if template.time} · {template.time}{/if}
-            </span>
-            <span class="tools">{template.tools.join(' · ')}</span>
+            <span class="meta">{templateFacts(template)}</span>
+            <span class="tools">{toolNames(template.tools)}</span>
           </button>
           <button
             type="button"
@@ -292,7 +300,7 @@
     </ul>
   {:else}
     <p class="empty">{t('gallery.empty')}</p>
-    <a class="primary link" href="#/editor">{t('gallery.write')}</a>
+    <a class="cutout primary link" href="#/editor">{t('gallery.write')}</a>
   {/if}
 
   <section class="upload" aria-labelledby="upload-title">
@@ -320,12 +328,9 @@
   {@const current = chosen}
   <Sheet title={current.name} onclose={() => (chosen = null)}>
     <p class="dim">
-      {current.players
-        ? t('home.players', { count: current.players })
-        : t('home.any-players')}{#if current.time} · {current.time}{/if}
-      {#if current.tags.length}· {current.tags.join(', ')}{/if}
+      {templateFacts(current)}{#if current.tags.length}{' · '}{current.tags.join(', ')}{/if}
     </p>
-    <p class="dim small">{t('gallery.tools', { tools: current.tools.join(', ') || t('gallery.no-tools') })}</p>
+    <p class="dim small">{t('gallery.tools', { tools: toolNames(current.tools) || t('gallery.no-tools') })}</p>
     {#if chosenVariants.length}
       <div class="variants" role="group" aria-label={t('seats.variant')}>
         <button type="button" class:active={variantId === ''} onclick={() => (variantId = '')}>{t('seats.base')}</button>
@@ -347,12 +352,15 @@
     <button type="button" class="wide primary" onclick={startChosen} disabled={!chosenText}>
       {chosenText ? t('seats.start') : t('gallery.loading')}
     </button>
-    {#if templates.some((item) => item.id === current.id)}
-      <button type="button" class="wide" onclick={() => copyTemplateLink(current.id)}>{t('gallery.copy-link')}</button>
-    {/if}
-    <button type="button" class="wide" onclick={() => toggleFavourite(current.id)}>
-      {favourites.includes(current.id) ? t('gallery.remove-favourite') : t('gallery.add-favourite')}
-    </button>
+    <!-- Occasional actions stay quiet so Start game is the one thing that stands out. -->
+    <div class="aside">
+      {#if templates.some((item) => item.id === current.id)}
+        <button type="button" class="ghost" onclick={() => copyTemplateLink(current.id)}>{t('gallery.copy-link')}</button>
+      {/if}
+      <button type="button" class="ghost" onclick={() => toggleFavourite(current.id)}>
+        {favourites.includes(current.id) ? t('gallery.remove-favourite') : t('gallery.add-favourite')}
+      </button>
+    </div>
   </Sheet>
 {/if}
 
@@ -401,6 +409,20 @@
     width: 100%;
     min-height: 52px;
   }
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+  .filter-toggle {
+    min-height: 48px;
+    padding: 0 var(--space-4);
+    cursor: pointer;
+  }
+  .filter-toggle[aria-expanded='true'] {
+    --cutout-fill: var(--accent-soft);
+    color: var(--accent-deep);
+  }
   .chips {
     display: flex;
     flex-wrap: wrap;
@@ -408,7 +430,7 @@
   }
   .chips button {
     min-height: 48px;
-    padding: 0 var(--space-4);
+    padding: 0 var(--space-3);
     color: var(--text-dim);
     cursor: pointer;
   }
@@ -420,10 +442,21 @@
     box-shadow: none;
   }
   .selects {
-    display: flex;
-    align-items: flex-end;
-    gap: var(--space-3);
-    flex-wrap: wrap;
+    display: none;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-2);
+  }
+  .selects.open {
+    display: grid;
+  }
+  /* With room to spare the three filters simply stay on the page. */
+  @media (min-width: 40rem) {
+    .filter-toggle {
+      display: none;
+    }
+    .selects {
+      display: grid;
+    }
   }
   .field {
     display: flex;
@@ -566,14 +599,16 @@
     line-height: 1.1;
   }
   .meta {
+    font-family: var(--font-body);
+    text-transform: none;
+    letter-spacing: 0;
     color: var(--text-dim);
     font-size: var(--text-sm);
   }
   .tools {
+    font-family: var(--font-body);
     color: var(--text-dim);
     font-size: var(--text-xs);
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
     font-weight: 700;
   }
   .star {
@@ -612,6 +647,17 @@
     min-height: 54px;
     cursor: pointer;
   }
+  .aside {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-2);
+  }
+  .aside button {
+    min-height: 44px;
+    padding: 0 var(--space-3);
+    font-size: 0.9rem;
+  }
   .variants {
     display: flex;
     flex-wrap: wrap;
@@ -626,5 +672,10 @@
     --cutout-fill: var(--accent-soft);
     color: var(--accent-deep);
     font-weight: 800;
+  }
+  .selects .field select {
+    width: 100%;
+    min-width: 0;
+    padding: 0 var(--space-2);
   }
 </style>

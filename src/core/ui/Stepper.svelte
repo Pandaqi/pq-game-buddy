@@ -40,7 +40,7 @@
   }
   .value {
     font-size: var(--text-xl);
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: lining-nums tabular-nums;
     font-weight: 800;
   }
   .buttons {

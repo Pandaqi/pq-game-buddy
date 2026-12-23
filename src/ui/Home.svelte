@@ -10,6 +10,7 @@
   import { doodle } from '../core/ui/doodles';
   import { ensureTemplateMarks, templateMarkLazy, templateMarksVersion } from '../core/ui/marks.svelte';
   import { recentTools, shelfIds } from '../core/ui/tool-shelf';
+  import { templateFacts } from '../core/ui/template-meta';
   import { listTemplates } from '../data/templates';
 
   let {
@@ -86,6 +87,15 @@
     );
   });
 
+  /** The one search box finds games too: that is what most people type first. */
+  const games = $derived.by(() => {
+    const needle = query.trim().toLowerCase();
+    if (!needle) return [];
+    return templates
+      .filter((template) => template.name.toLowerCase().includes(needle) || template.tags.some((tag) => tag.includes(needle)))
+      .slice(0, 8);
+  });
+
   const tools = $derived.by(() => {
     if (query.trim()) return matches;
     const ids = shelfIds(
@@ -113,6 +123,9 @@
       </p>
       <h1>{t('home.title-1')}<br />{t('home.title-2')}</h1>
       <p class="lede">{t('home.lede')}</p>
+      <a class="cutout primary pick" href="#/templates">
+        {t('home.pick-game')}<span class="count">{templates.length}</span>
+      </a>
     </div>
   </section>
 
@@ -135,6 +148,24 @@
         <input type="search" bind:value={query} placeholder={t('home.search')} />
       </label>
     </header>
+
+    {#if games.length}
+      <h3>{t('home.games')}</h3>
+      <ul class="templates">
+        {#each games as template (template.id)}
+          <li>
+            <button type="button" class="template" onclick={() => ontemplate(template.id)}>
+              <span class="template-mark" aria-hidden="true">{@html iconOf(template)}</span>
+              <span class="template-text">
+                <span class="title">{template.name}</span>
+                <span class="meta">{templateFacts(template)}</span>
+              </span>
+            </button>
+          </li>
+        {/each}
+      </ul>
+      {#if tools.length}<h3>{t('home.tools')}</h3>{/if}
+    {/if}
 
     {#if tools.length}
       <ul class="shelf">
@@ -161,7 +192,7 @@
           </li>
         {/each}
       </ul>
-    {:else}
+    {:else if !games.length}
       <p class="dim">{t('home.empty', { query })}</p>
     {/if}
 
@@ -177,36 +208,8 @@
     {/if}
   </section>
 
-  <section>
-    <details class="fold">
-      <summary>{t('home.templates-fold')}</summary>
-      <div class="fold-body">
-        <p class="hint">{t('home.templates-hint', { count: templates.length })}</p>
-        <ul class="templates">
-          {#each templates as template (template.id)}
-            <li>
-              <button type="button" class="template" onclick={() => ontemplate(template.id)}>
-                <span class="template-head">
-                  <span class="template-mark" aria-hidden="true">{@html iconOf(template)}</span>
-                  <span class="title">{template.name}</span>
-                </span>
-                <span class="meta">
-                  {template.players
-                    ? t('home.players', { count: template.players })
-                    : t('home.any-players')}{#if template.time} · {template.time}{/if}
-                  {#if template.tools.length}· {template.tools.join(', ')}{/if}
-                </span>
-              </button>
-            </li>
-          {/each}
-        </ul>
-        <button type="button" class="wide" onclick={onimport}>{t('home.import')}</button>
-      </div>
-    </details>
-  </section>
-
   <nav class="links" aria-label={t('nav.more')}>
-    <a class="cutout" href="#/templates">{t('home.all-templates')}</a>
+    <button type="button" class="cutout" onclick={onimport}>{t('home.import')}</button>
     <a class="cutout" href="#/editor">{t('home.editor')}</a>
     <a class="cutout" href="#/log">{t('home.log')}</a>
     <a class="cutout" href="#/settings">{t('home.settings')}</a>
@@ -233,7 +236,7 @@
   .hero {
     position: relative;
     isolation: isolate;
-    padding: var(--space-6) 0 var(--space-7);
+    padding: var(--space-4) 0 var(--space-3);
     animation: bloom var(--motion-bounce) var(--ease-bounce) both;
   }
   /* The game room behind the words: the full width of the page, blurred in the file
@@ -286,7 +289,7 @@
     height: 18px;
   }
   .hero h1 {
-    font-size: clamp(3rem, 12vw, 5.5rem);
+    font-size: clamp(2.6rem, 10vw, 5rem);
     line-height: 0.95;
     margin: var(--space-3) 0 var(--space-3);
     color: var(--forest);
@@ -309,6 +312,10 @@
   }
   .shelf-foot .hint {
     margin: 0;
+  }
+  .home > .continue {
+    width: calc(100% - 2 * var(--space-4));
+    max-width: 58rem;
   }
   .continue {
     display: flex;
@@ -384,6 +391,15 @@
     min-width: 0;
     max-width: 16rem;
   }
+  /* Wrapped under the heading on a phone, the field takes the whole row. */
+  @media (max-width: 30rem) {
+    .search {
+      flex-basis: 100%;
+    }
+    .search input {
+      max-width: none;
+    }
+  }
   .shelf {
     list-style: none;
     margin: 0;
@@ -411,7 +427,7 @@
   .tool {
     width: 100%;
     height: 100%;
-    min-height: 10rem;
+    min-height: 9rem;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
@@ -481,6 +497,8 @@
     overflow-wrap: break-word;
   }
   .blurb {
+    font-family: var(--font-body);
+    font-weight: 500;
     color: var(--text-dim);
     font-size: var(--text-sm);
     line-height: 1.45;
@@ -507,17 +525,21 @@
     font-size: var(--text-xs);
     font-weight: 700;
   }
+  h3 {
+    font-size: var(--text-lg);
+    color: var(--forest);
+    margin: 0 0 var(--space-2);
+  }
   .templates {
     list-style: none;
-    margin: 0;
+    margin: 0 0 var(--space-4);
     padding: 0;
     display: grid;
     gap: var(--space-2);
   }
   @media (min-width: 34rem) {
     .templates {
-      /* minmax(0, …) so a long game name wraps instead of widening the grid at 320 px
-         or at 200 percent zoom. */
+      /* minmax(0, …) so a long game name wraps instead of widening the grid. */
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
@@ -525,20 +547,13 @@
     width: 100%;
     height: 100%;
     display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--space-1);
+    align-items: center;
+    gap: var(--space-3);
     text-align: left;
-    padding: var(--space-3) var(--space-4);
+    padding: var(--space-2) var(--space-4);
     border-radius: var(--radius-lg);
     background: var(--surface-2);
     color: var(--text);
-  }
-  .template-head {
-    display: flex;
-    align-items: center;
-    gap: var(--space-3);
-    width: 100%;
   }
   .template-mark {
     display: grid;
@@ -556,12 +571,37 @@
     height: 23px;
     object-fit: contain;
   }
-  .template .title {
+  .template-text {
+    display: flex;
+    flex-direction: column;
     min-width: 0;
+  }
+  .template .title {
     font-size: var(--text-lg);
   }
   .template .meta {
+    font-family: var(--font-body);
+    font-weight: 500;
     color: var(--text-dim);
+    font-size: var(--text-sm);
+  }
+  .pick {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: 56px;
+    margin-top: var(--space-4);
+    padding: 0 var(--space-5);
+    font-family: var(--font-display);
+    font-size: var(--text-lg);
+    font-weight: 800;
+    text-decoration: none;
+  }
+  .pick .count {
+    padding: 0 var(--space-2);
+    border-radius: var(--radius-pill);
+    background: var(--surface);
+    color: var(--text);
     font-size: var(--text-sm);
   }
   .links {
@@ -569,7 +609,8 @@
     flex-wrap: wrap;
     gap: var(--space-2);
   }
-  .links a {
+  .links a,
+  .links button {
     min-height: 48px;
     display: inline-flex;
     align-items: center;

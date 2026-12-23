@@ -207,7 +207,10 @@
     <button type="button" class="primary" onclick={() => (anyRunning ? instance.pauseAll() : instance.startAll())}>
       {anyRunning ? t('timer.pause') : t('timer.start')}
     </button>
-    <button type="button" onclick={() => instance.resetAll()}>{t('timer.reset')}</button>
+    <!-- With one countdown its own card already has Reset. -->
+    {#if data.timers.length > 1 || data.mode === 'sequence' || data.mode === 'chess'}
+      <button type="button" onclick={() => instance.resetAll()}>{t('timer.reset')}</button>
+    {/if}
     {#if data.mode !== 'chess' && data.mode !== 'sequence'}
       <button type="button" onclick={() => instance.addTimer()}>{t('timer.add-timer')}</button>
     {/if}
@@ -470,7 +473,7 @@
   .time {
     font-size: clamp(3rem, 17vw, 5rem);
     font-weight: 800;
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: lining-nums tabular-nums;
     line-height: 1;
     letter-spacing: -0.02em;
   }

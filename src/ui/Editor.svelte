@@ -143,6 +143,7 @@
       bind:this={area}
       bind:value={text}
       spellcheck="false"
+      wrap="off"
       aria-label={t('editor.text')}
       onscroll={syncScroll}
     ></textarea>
@@ -303,7 +304,7 @@
   }
   .code {
     display: grid;
-    grid-template-columns: 3rem 1fr;
+    grid-template-columns: 3rem minmax(0, 1fr);
     border-radius: var(--radius);
     overflow: hidden;
     background: var(--surface);
@@ -314,7 +315,7 @@
   }
   .gutter {
     margin: 0;
-    padding: var(--space-2) var(--space-1);
+    padding: var(--space-3) var(--space-1);
     text-align: right;
     overflow: hidden;
     background: var(--surface-2);

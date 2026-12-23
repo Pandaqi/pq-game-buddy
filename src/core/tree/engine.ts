@@ -59,7 +59,6 @@ const TREE_TOKENS: Record<string, string> = {
   '--pq-tree-group-ink': 'var(--text-dim)',
   '--pq-tree-font': 'var(--font-body)',
   '--pq-tree-font-heading': 'var(--font-display)',
-  '--pq-tree-font-size': 'var(--text-base)',
   '--pq-tree-radius': 'var(--radius)',
   '--pq-tree-radius-sm': 'var(--radius-sm)',
   '--pq-tree-node-pad-x': '16px',
@@ -83,6 +82,8 @@ function ensureStyle(): void {
 
 function applyTokens(host: HTMLElement): void {
   for (const [name, value] of Object.entries(TREE_TOKENS)) host.style.setProperty(name, value);
+  // Layout measures text in pixels, so hand over the resolved size, not `rem`.
+  host.style.setProperty('--pq-tree-font-size', getComputedStyle(document.body).fontSize);
 }
 
 export async function mountRulesAid({
@@ -102,6 +103,8 @@ export async function mountRulesAid({
     height: '100%',
     locale,
     persist: false,
+    // On a phone a tree reads top to bottom. Wide screens keep the file's own choice.
+    ...(window.matchMedia('(max-width: 720px)').matches ? { direction: 'down' as const } : {}),
   };
   let options: RulesAidOptions;
   if (tree.text.trim()) {

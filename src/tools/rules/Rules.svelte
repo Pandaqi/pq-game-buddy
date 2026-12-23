@@ -250,7 +250,7 @@
   .progress {
     color: var(--text-dim);
     font-weight: 700;
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: lining-nums tabular-nums;
   }
   .checklist {
     list-style: none;
@@ -308,7 +308,7 @@
   tbody td {
     text-align: right;
     font-weight: 700;
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: lining-nums tabular-nums;
   }
   dl {
     margin: 0;

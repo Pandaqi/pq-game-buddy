@@ -50,7 +50,7 @@ Three self-hosted typefaces in `.woff2` files under `src/core/styles/fonts/`, na
 ```css
 --font-display: 'Game Buddy', ui-rounded, system-ui, sans-serif;  /* headings, keys, numbers */
 --font-body:    'Raleway', ui-sans-serif, system-ui, sans-serif;  /* reading text */
---font-num:     var(--font-display);
+--font-num:     'Buddy Zero', var(--font-display);  /* plain 0 */
 ```
 
 Game Buddy is one Bold drawing (239 KB). Its `@font-face` declares `font-weight: 100 900`, so every heading weight uses the drawing unchanged instead of being faux-bolded. It carries the full glyph set for Polish, Turkish and Vietnamese. The one letter it lacks, `đ`, falls through to Raleway.
@@ -79,6 +79,7 @@ Scale in `rem`: **13 / 15 / 17 / 22 / 30 / 40 / 52 / 72** (`--text-xs` … `--te
   - **quiet:** cream (`--surface-2`), closes, saves, navigates, adds. Most keys are this.
   - **player:** the seat's own colour, whose turn it is.
 - Two things stay uncut: a **ghost** (a boundaryless link inside a card) and an **icon button** (a circle in the chrome).
+- **Calm, not grungy.** Tears are shallow and the tilt is barely there. One loud key (`.primary`) per screen or sheet. Real secondary actions are quiet tiles. Minor links (app settings, discard) are plain text with `.ghost`.
 - **How a key is cut.** `cutouts.css` gives every button a torn edge through a masked `::before`. `--cut-1…6` are loud, for committing keys (`.primary`, `.danger`). `--tile-1…6` are the same tears at a third of the depth, for ordinary keys and cards. `--band-1…6` are for a full-width key. `.wide` uses a band, and `.band` marks any other full-width action. Shapes rotate down a row so neighbours never share a silhouette.
 - **A key's paint never sits on the key.** The element is transparent, so the label, focus ring and badge are never clipped. A fill is `--cutout-fill`, a shape is `--cutout-shape`, a depth is `--cutout-filter`. A state changes the variable.
 - **A mask hides a `box-shadow`,** so depth is a filter: `--filter-key`, `--filter-danger`, `--filter-key-soft`, `--filter-tile`. A key that wants a ring uses a wash. `--cutout-opacity` lets the seat colour tint a buzzer pad without putting text on a mid-tone.
@@ -122,7 +123,7 @@ Playful, short, and always ending in a correct static state.
 - **Home** opens with a hero: the painting of the room behind the words at 55% opacity, blurred in the file and faded out, with a paper cloud between art and copy so the title keeps its contrast. Then the kicker pill and "Game night, sorted." at `clamp(3rem, 12vw, 5.5rem)` in `--forest`. A resume card follows when a game is saved.
 - **Full-bleed means the page's own box.** The page has no column of its own. Each block carries the 60 rem column and gutter, and the hero art spans `left: 0; right: 0`. Nothing measures against `100vw`, which counts a classic scrollbar and causes sideways scroll.
 - **The shelf:** two tools per row on a phone, three on a tablet, four on a wide screen. Each tile is a wash-to-surface gradient, a 54 px mark, the name and one line of blurb.
-- **A session** is a strip (quiet game name, one-line seat bar, tool tabs) and then the tool owns the screen. The shell header folds away and leaves one chevron. A template opens on its rules, listed first. Tools that do not use players do not show the seat bar. No panel around the tool.
+- **A session** is a slim header (home badge, game name, turn guide, menu), a one-line seat bar, and one row of tool tabs that scrolls sideways. Then the tool owns the screen. The app header is not drawn; its actions live in the menu. A template opens on its rules, listed first. Tools that do not use players do not show the seat bar. No panel around the tool.
 - **The stage:** the primary readout sits in the upper third at 40–72 px, controls within thumb reach, everything secondary behind a fold, sheet or menu. Fold a control that is not needed for the next tap.
 - Sections stack with air, not rules. Wide tables may scroll inside their wrapper, never the page. Layout works at 320 px and at 200% zoom with no horizontal page scroll.
 

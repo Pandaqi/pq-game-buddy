@@ -25,7 +25,7 @@ Explore the house until a haunt begins, then survive it.
 - On your turn move, then draw the room's card or use the room
 - Omens trigger a haunt roll; when it fails, one player becomes the traitor
 - The haunt book gives each side its own goal, read privately
-- Trait rolls use six dice, and each die shows 0, 1 or 2
+- A trait roll uses as many dice as the trait's value, and each die shows 0, 1 or 2
 - The haunt ends when one side completes its goal
 
 [tool dice]

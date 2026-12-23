@@ -23,7 +23,7 @@ src: just-one-round
 Everyone writes a one-word clue for the same mystery word.
 - Compare clues out loud; identical clues are cancelled before the guesser sees them
 - The guesser gets one guess
-- A correct guess scores one point, a wrong one scores nothing
+- A correct guess scores one point. A wrong guess also discards the next card
 - Pass the role of guesser clockwise
 
 [tool words mystery]

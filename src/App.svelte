@@ -2,6 +2,7 @@
   import { onMount } from 'svelte';
   import { audio } from './core/audio';
   import { scrollToStart } from './core/dom';
+  import { importFiles, type ImportHost } from './core/import-files';
   import { availableLanguages, language, t } from './core/i18n.svelte';
   import { manifest } from './core/manifest.generated';
   import { rememberImport } from './core/recent-imports';
@@ -9,25 +10,22 @@
   import { parseSessionFile, seatNames } from './core/session';
   import { store } from './core/session-store.svelte';
   import { settings } from './core/settings.svelte';
-  import { readFileText } from './core/share';
   import { storagePersistent } from './core/storage';
   import { allDiagnostics, parseTemplate, resolveTemplate, type Diagnostic, type ResolvedTool, type TemplateVariant } from './core/template/parse';
-  import { assetName, isImageFile, isScriptFile, isSessionFile, isTemplateFile, isThemeFile, isToolFile, isTreeFile, rememberAsset } from './core/template/assets';
-  import { saveTreeFile } from './core/template/tree-files';
   import { applyVariant, rulesFirst, toolsForSession } from './core/template/session-tools';
   import { decodeTemplateLink } from './core/template/share-link';
   import { defaultsFor } from './core/template/schema';
   import { installToolFile, parseToolFile, toolFileDefinition, toolSchema } from './core/tool-file';
-  import { parseTheme } from './core/theme';
   import LazyView, { lazyView } from './core/ui/LazyView.svelte';
   import SeatNames from './core/ui/SeatNames.svelte';
   import { BRAND_MARK } from './core/ui/brand-mark';
   import { mark } from './core/ui/icons';
+  import { toolNames } from './core/ui/template-meta';
   import { rememberTool } from './core/ui/tool-shelf';
   import { templateText } from './data/templates';
   import Sheet from './core/ui/Sheet.svelte';
   import Home from './ui/Home.svelte';
-  import SessionView from './ui/SessionView.svelte';
+  import SessionView from './ui/session/SessionView.svelte';
 
   // Home and the session are the two screens everyone sees; everything else is
   // a chunk of its own, so the catalogue can grow without growing the start-up.
@@ -70,16 +68,6 @@
     if (key === shownScreen) return;
     shownScreen = key;
     scrollToStart();
-  });
-
-  // A tool takes the whole screen, so the shell folds away above it and a small
-  // peek at the top brings it back. Any other screen opens it again.
-  let chromeOpen = $state(route.name !== 'session');
-  let chromeScreen = '';
-  $effect(() => {
-    if (route.name === chromeScreen) return;
-    chromeScreen = route.name;
-    chromeOpen = route.name !== 'session';
   });
 
   type Flow = 'none' | 'paste' | 'start';
@@ -176,6 +164,11 @@
     };
   });
 
+  const importHost: ImportHost = {
+    openTemplate: (text, source) => beginImport(text, source),
+    closeSheet: () => (flow = 'none'),
+  };
+
   onMount(() => {
     // A page in the site build is one way into the app, and its address names that
     // page's folder. One rewrite, at boot, moves the document to the root with the
@@ -211,7 +204,7 @@
       dragActive = false;
       const files = Array.from(event.dataTransfer?.files ?? []);
       if (!files.length) return;
-      void importFiles(files);
+      void importFiles(files, importHost);
     };
     window.addEventListener('dragover', onDragOver);
     window.addEventListener('dragleave', onDragLeave);
@@ -225,151 +218,6 @@
     };
   });
 
-  /**
-   * One drop or one file picker can carry a template, a saved game, its images
-   * and a theme. Images are stored under their base name, so the template's
-   * `icon:` finds one, and a template with no `icon:` falls back to its own name.
-   */
-  async function importFiles(files: File[]): Promise<void> {
-    const images = files.filter((file) => isImageFile(file));
-    const toolFiles = files.filter((file) => isToolFile(file.name));
-    const themes = files.filter((file) => isThemeFile(file.name));
-    const sessions = files.filter((file) => isSessionFile(file.name));
-    const templates = files.filter((file) => isTemplateFile(file.name) && !isThemeFile(file.name));
-    const trees = files.filter((file) => isTreeFile(file.name));
-
-    let imagesSaved = 0;
-    for (const file of images) {
-      if (await rememberAsset(file)) imagesSaved += 1;
-    }
-
-    // A tool file's `[script] file:` reaches a `.js` in the same batch.
-    const scripts: Record<string, string> = {};
-    for (const file of files.filter((entry) => isScriptFile(entry.name))) {
-      try {
-        scripts[file.name] = await readFileText(file);
-      } catch {
-        // A file that will not read is simply not offered to the definition.
-      }
-    }
-
-    // Definitions are installed first: a game and the tool it names can arrive together.
-    const toolsReady: string[] = [];
-    for (const file of toolFiles) {
-      try {
-        const result = installToolFile(await readFileText(file), scripts);
-        if (!result.ok || !result.definition) {
-          const first = result.diagnostics.find((item) => item.severity === 'error');
-          store.toast(
-            first ? `${file.name}: ${first.message}` : t('toast.tool-unreadable', { name: file.name }),
-            'error',
-          );
-          continue;
-        }
-        toolsReady.push(result.definition.name);
-      } catch {
-        store.toast(t('toast.tool-unreadable', { name: file.name }), 'error');
-      }
-    }
-
-    let themeName = '';
-    if (themes.length) {
-      try {
-        const text = await readFileText(themes[0]);
-        const theme = parseTheme(text);
-        settings.setTheme(text);
-        themeName = theme.name || themes[0].name.replace(/\.(gamebuddy-theme|theme)$/i, '');
-      } catch {
-        store.toast(t('toast.theme-broken'), 'error');
-      }
-    }
-
-    // Only one game can be open, so the first session file wins.
-    let openedSession = false;
-    for (const file of sessions) {
-      if (openedSession) break;
-      try {
-        const record = parseSessionFile(await readFileText(file));
-        if (!record) {
-          store.toast(t('toast.not-session', { name: file.name }), 'error');
-          continue;
-        }
-        await store.resume(record);
-        openedSession = true;
-      } catch {
-        store.toast(t('toast.would-not-open', { name: file.name }), 'error');
-      }
-    }
-
-    let treesSaved = 0;
-    for (const file of trees) {
-      try {
-        if (saveTreeFile(file.name, await readFileText(file))) treesSaved += 1;
-      } catch {
-        // A tree file that will not read is skipped.
-      }
-    }
-
-    let extra = 0;
-    for (const [index, file] of templates.entries()) {
-      try {
-        const text = await readFileText(file);
-        const source = assetName(file.name);
-        // A session already took the screen: keep the rest for the gallery.
-        if (!openedSession && index === 0) {
-          beginImport(text, source);
-        } else {
-          const parsed = parseTemplate(text);
-          rememberImport(text, parsed.template.game.name, source, parsed.template.game.icon);
-          extra += 1;
-        }
-      } catch {
-        store.toast(t('toast.would-not-open', { name: file.name }), 'error');
-      }
-    }
-
-    if (openedSession) {
-      const notes: string[] = [];
-      if (toolsReady.length) notes.push(countOf('tools', toolsReady.length));
-      if (imagesSaved) notes.push(countOf('images', imagesSaved));
-      if (treesSaved) notes.push(countOf('trees', treesSaved));
-      if (themeName) notes.push(t('count.theme', { name: themeName }));
-      if (extra) notes.push(countOf('imported', extra));
-      store.toast(
-        notes.length ? t('toast.saved-opened-also', { notes: notes.join(', ') }) : t('toast.saved-opened'),
-      );
-      navigate({ name: 'session' });
-      return;
-    }
-
-    const parts: string[] = [];
-    if (toolsReady.length) parts.push(countOf('tools', toolsReady.length));
-    if (templates.length) parts.push(countOf('templates', templates.length));
-    if (imagesSaved) parts.push(countOf('images', imagesSaved));
-    if (treesSaved) parts.push(countOf('trees', treesSaved));
-    if (themeName) parts.push(t('count.theme', { name: themeName }));
-    if (!parts.length) {
-      if (!sessions.length) {
-        store.toast(t('toast.nothing'), 'error');
-      }
-      return;
-    }
-    if (!templates.length) flow = 'none';
-    if (extra) parts.push(countOf('imported', extra));
-    store.toast(t('toast.ready', { parts: parts.join(', ') }));
-  }
-
-  /** "1 image" / "4 images": a count that reads right in every language. */
-  function countOf(what: 'images' | 'templates' | 'tools' | 'imported' | 'trees', count: number): string {
-    if (what === 'images') return count === 1 ? t('count.images-one') : t('count.images-many', { count });
-    if (what === 'trees') return count === 1 ? t('count.trees-one') : t('count.trees-many', { count });
-    if (what === 'templates') {
-      return count === 1 ? t('count.templates-one') : t('count.templates-many', { count });
-    }
-    if (what === 'tools') return count === 1 ? t('count.tools-one') : t('count.tools-many', { count });
-    return count === 1 ? t('count.imported-one') : t('count.imported-many', { count });
-  }
-
   function beginImport(text: string, source = '', templateId = ''): void {
     const record = parseSessionFile(text.trim());
     if (record) {
@@ -381,7 +229,10 @@
     // the compiled map first, the installed definitions second.
     const resolved = resolveTemplate(parsed.template, (id) => toolSchema(id));
     diagnostics = allDiagnostics(parsed.diagnostics, resolved.diagnostics);
-    rememberImport(text, parsed.template.game.name, source, parsed.template.game.icon);
+    // A broken file still opens to show what is wrong, but is not kept on the shelf.
+    if (!parsed.diagnostics.some((item) => item.severity === 'error')) {
+      rememberImport(text, parsed.template.game.name, source, parsed.template.game.icon);
+    }
     pending = {
       text,
       gameName: parsed.template.game.name,
@@ -516,23 +367,14 @@
 <svelte:boundary>
   <a class="skip" href="#main">{t('app.skip')}</a>
 
-  {#if chromeOpen}
+  <!-- A game in progress has its own slim header, so the app header stays away. -->
+  {#if route.name !== 'session' || !store.session}
   <header class="top no-print">
     <a class="brand" href="#/" aria-label={t('app.name')}>
       <img class="brand-mark" src={BRAND_MARK} alt="" />
       <span class="brand-text">{t('app.name')}</span>
     </a>
     <div class="top-actions">
-      {#if route.name === 'session'}
-        <button
-          type="button"
-          class="icon chrome-fold"
-          onclick={() => (chromeOpen = false)}
-          aria-label={t('app.hide-header')}
-        >
-          <span aria-hidden="true">▴</span>
-        </button>
-      {/if}
       {#if availableLanguages().length > 1}
         <button
           type="button"
@@ -564,15 +406,6 @@
       >{@html mark('gear')}</a>
     </div>
   </header>
-  {:else}
-    <button
-      type="button"
-      class="chrome-peek no-print"
-      onclick={() => (chromeOpen = true)}
-      aria-label={t('app.show-header')}
-    >
-      <span aria-hidden="true">▾</span>
-    </button>
   {/if}
 
   {#if !storagePersistent}
@@ -588,7 +421,7 @@
           <h1>{t('template.missing-title')}</h1>
           <p class="dim">{t('template.missing-hint', { id: missingTemplate })}</p>
           <div class="actions">
-            <a class="primary link" href="#/templates" onclick={() => (missingTemplate = '')}>{t('gallery.title')}</a>
+            <a class="cutout primary link" href="#/templates" onclick={() => (missingTemplate = '')}>{t('gallery.title')}</a>
             <a class="link" href="#/" onclick={() => (missingTemplate = '')}>{t('app.home')}</a>
           </div>
         </section>
@@ -602,7 +435,10 @@
       {/if}
     {:else if route.name === 'session'}
       {#if store.session}
-        <SessionView />
+        <SessionView
+          onlanguage={availableLanguages().length > 1 ? () => (langOpen = true) : undefined}
+          onsounds={() => (cueOpen = true)}
+        />
       {:else}
         <section class="page">
           <h1>{t('session.none-title')}</h1>
@@ -624,7 +460,7 @@
     {:else if route.name === 'templates'}
       <LazyView
         load={pageLoaders.templates}
-        props={{ onupload: (files: File[]) => void importFiles(files) }}
+        props={{ onupload: (files: File[]) => void importFiles(files, importHost) }}
       />
     {:else if route.name === 'editor'}
       <LazyView load={pageLoaders.editor} />
@@ -632,13 +468,13 @@
       <section class="page">
         <h1>{t('notfound.title')}</h1>
         <p class="dim">{t('notfound.hint', { path: route.path })}</p>
-        <a class="primary link" href="#/">{t('notfound.home')}</a>
+        <a class="cutout primary link" href="#/">{t('notfound.home')}</a>
       </section>
     {:else}
       <section class="page">
         <h1>{t('app.loading')}</h1>
         <p class="dim">{t('app.loading-hint')}</p>
-        <a class="primary link" href="#/">{t('app.home')}</a>
+        <a class="cutout primary link" href="#/">{t('app.home')}</a>
       </section>
     {/if}
   </main>
@@ -722,7 +558,7 @@
         onchange={(event) => {
           const input = event.currentTarget as HTMLInputElement;
           const files = Array.from(input.files ?? []);
-          if (files.length) void importFiles(files);
+          if (files.length) void importFiles(files, importHost);
           input.value = '';
         }}
       />
@@ -767,11 +603,11 @@
       {#if pending.tools.length === 0}
         {t('seats.tools-empty')}
       {:else if pending.tools.length === 1}
-        {t('seats.tools-one', { count: 1, tools: pending.tools[0].toolId })}
+        {t('seats.tools-one', { count: 1, tools: toolNames([pending.tools[0].toolId]) })}
       {:else}
         {t('seats.tools-many', {
           count: pending.tools.length,
-          tools: pending.tools.map((tool) => tool.toolId).join(', '),
+          tools: toolNames(pending.tools.map((tool) => tool.toolId)),
         })}
       {/if}
     </p>
@@ -838,32 +674,6 @@
   :global(:root[data-hide~='sound']) .chrome-sound,
   :global(:root[data-hide~='mute']) .chrome-mute {
     display: none;
-  }
-  /* The only shell on a tool screen: a thin full-width strip whose chevron is
-     the way back to the header. Nothing else is drawn around it. */
-  .chrome-peek {
-    display: grid;
-    place-items: center;
-    width: 100%;
-    min-height: 40px;
-    padding: 0;
-    border-radius: 0;
-    background: transparent;
-    box-shadow: none;
-    color: var(--text-dim);
-    font-size: 1rem;
-    line-height: 1;
-    cursor: pointer;
-  }
-  .chrome-peek:hover {
-    background: var(--surface-2);
-    color: var(--text);
-    transform: none;
-    box-shadow: none;
-  }
-  .chrome-fold span {
-    font-size: 1.1rem;
-    line-height: 1;
   }
   .top {
     display: flex;
@@ -1043,6 +853,8 @@
     align-items: center;
     gap: var(--space-2);
     z-index: 50;
+    /* Without this, `left: 50%` squeezes the text into half the screen. */
+    width: max-content;
     max-width: min(92vw, 32rem);
     box-shadow: var(--shadow-lift);
     animation: bloom var(--motion-settle) var(--ease-bounce);

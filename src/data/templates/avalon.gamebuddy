@@ -24,7 +24,7 @@ src: avalon-turn
 Good wins three missions; evil wins three, or assassinates Merlin.
 - The leader proposes a team for the mission
 - Everyone votes approve or reject in the open
-- An approved team goes on the mission in secret; one fail card sinks it, except on the fourth mission
+- An approved team goes on the mission in secret; one fail card sinks it. With seven or more players, the fourth mission needs two
 - Five rejected proposals in a row hands the mission to evil
 - After three successful missions, the assassin may name Merlin
 - Mission sizes: 5 players 2-3-2-3-3, 6 players 2-3-4-3-4, 7 players 2-3-3-4-4, 8-10 players 3-4-4-5-5

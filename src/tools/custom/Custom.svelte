@@ -333,7 +333,7 @@
     margin-left: auto;
     font-size: var(--text-xl);
     font-weight: 800;
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: lining-nums tabular-nums;
   }
   .steppers {
     display: flex;
@@ -372,13 +372,16 @@
   }
   .sheet td input {
     border: 0;
-    width: 4.5rem;
+    width: 100%;
+    max-width: 4.5rem;
+    min-width: 2.75rem;
+    padding: 0;
     min-height: 44px;
     border-radius: var(--radius-sm);
     background: var(--surface-2);
     color: var(--text);
     text-align: center;
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: lining-nums tabular-nums;
   }
   .total {
     text-align: right;

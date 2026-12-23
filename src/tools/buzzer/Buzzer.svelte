@@ -191,7 +191,7 @@
     justify-content: space-between;
     padding: var(--space-1) var(--space-2);
     border-bottom: 1px solid var(--line);
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: lining-nums tabular-nums;
   }
   .ms {
     font-weight: 700;

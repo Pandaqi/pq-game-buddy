@@ -23,8 +23,8 @@ src: pandemic-turn
 [rules]
 A cooperative race to cure four diseases before the world runs out of time.
 - Each turn: four actions, then draw cards, then infect cities
-- The infection rate rises with every outbreak
-- Eight outbreaks or running out of cubes loses the game
+- The infection rate rises with every epidemic
+- Eight outbreaks, or running out of cubes or player cards, loses the game
 - Track the cube supply and outbreaks here; cure all four to win
 
 [tool counters]

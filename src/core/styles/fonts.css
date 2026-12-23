@@ -21,6 +21,19 @@
   src: url('./fonts/game-buddy.woff2') format('woff2');
 }
 
+/* Game Buddy draws its zero as a button: a brand touch in headings, but on a
+   scorepad it reads as a symbol. This one-character face, listed first in
+   --font-num only, supplies a plain 0 for numbers read in play.
+   Lining figures are set on body, so Raleway's zero stands full height. */
+@font-face {
+  font-family: 'Buddy Zero';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('./fonts/raleway-latin.woff2') format('woff2');
+  unicode-range: U+0030;
+}
+
 @font-face {
   font-family: 'Raleway';
   font-style: normal;

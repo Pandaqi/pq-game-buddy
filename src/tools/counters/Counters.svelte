@@ -120,14 +120,14 @@
     font-weight: 600;
   }
   .all {
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: lining-nums tabular-nums;
   }
   .big {
     margin: 0;
     font-size: clamp(2.6rem, 16vw, 4rem);
     font-weight: 800;
     line-height: 1;
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: lining-nums tabular-nums;
   }
   .denoms {
     display: flex;
@@ -142,7 +142,7 @@
     color: var(--text);
     font-weight: 700;
     cursor: pointer;
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: lining-nums tabular-nums;
   }
   .bank-actions {
     display: flex;
@@ -186,7 +186,7 @@
     grid-row: 1;
     font-size: var(--text-xl);
     font-weight: 800;
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: lining-nums tabular-nums;
   }
   .row-actions {
     grid-column: 1 / span 2;

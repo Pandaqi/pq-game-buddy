@@ -24,7 +24,7 @@ Build five fireworks from one to five without seeing your own cards.
 - A turn is one action: play a card, discard a card or give a clue
 - Clues cost information tokens; discards refill them
 - Three fuses end the game
-- Score the highest card in each completed firework; 25 is perfect
+- Score the highest card in each firework; 25 is perfect
 
 [tool score]
 mode: simple

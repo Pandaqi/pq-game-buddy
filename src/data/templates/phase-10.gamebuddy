@@ -24,7 +24,7 @@ src: phase-10-turn
 - Complete your phase, then go out by discarding your last card
 - Cards left in hand count against you
 - Penalty points go in the next round cell
-- The lowest total after ten rounds wins
+- The first to complete phase ten wins. A tie goes to the fewest points
 
 [tool score]
 mode: rounds

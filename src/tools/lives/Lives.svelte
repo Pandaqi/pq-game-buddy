@@ -222,7 +222,7 @@
     font-size: clamp(3.6rem, 24vw, 6rem);
     font-weight: 800;
     line-height: 1;
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: lining-nums tabular-nums;
   }
   /* The number itself is the way in to typing a whole throw. */
   .count.tap {
@@ -391,7 +391,7 @@
     min-width: 2.5rem;
     text-align: center;
     font-weight: 800;
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: lining-nums tabular-nums;
   }
   .chips {
     display: flex;

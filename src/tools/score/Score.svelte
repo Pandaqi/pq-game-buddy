@@ -7,6 +7,7 @@
   import NumberPad from '../../core/ui/NumberPad.svelte';
   import Sheet from '../../core/ui/Sheet.svelte';
   import {
+    categoryLabel,
     csvSheet,
     evaluateFormula,
     normaliseName,
@@ -29,6 +30,8 @@
   let entryFor = $state<string | null>(null);
   let entryLabel = $state('');
   let entryAmount = $state('');
+  /** Note keys take room in every cell, so they appear only when asked for. */
+  let showNotes = $state(false);
   let noteEdit = $state<{ playerId: string; cell: string; label: string; draft: string } | null>(null);
 
   const standings = $derived(standingsFor(data));
@@ -45,6 +48,10 @@
     { id: 'categories', label: t('score.categories') },
     { id: 'ledger', label: t('score.ledger') },
   ]);
+
+  /** Two letters that tell seats apart: `P2` for an unnamed seat, else the name's start. */
+  const initials = (player: { name: string; seat?: number }): string =>
+    player.seat ? `P${player.seat}` : label(player).slice(0, 2).toUpperCase();
 
   function rankOf(id: string): number {
     return standings.find((row) => row.id === id)?.rank ?? 0;
@@ -152,12 +159,15 @@
       <p class="empty">{t('score.no-categories')}</p>
     {:else}
       <div class="table-wrap">
-        <table>
+        <table class="sheet" style="--players: {data.players.length}">
           <thead>
             <tr>
               <th scope="col">{t('score.category')}</th>
               {#each data.players as player (player.id)}
-                <th scope="col">{label(player)}</th>
+                <th scope="col">
+                  <span class="dot" style={seatVars(player.color)}>{initials(player)}</span>
+                  <span class="col-name">{label(player)}</span>
+                </th>
               {/each}
             </tr>
           </thead>
@@ -165,7 +175,7 @@
             {#each data.categories as category (category.name)}
               <tr>
                 <th scope="row">
-                  {category.name}
+                  {categoryLabel(category.name)}
                   <small>{t(category.points === 1 ? 'score.points-one' : 'score.points-many', {
                       count: category.points,
                     })}</small>
@@ -178,7 +188,7 @@
                       <input
                         type="number"
                         min="0"
-                        aria-label={t('score.count-aria', { player: label(player), category: category.name })}
+                        aria-label={t('score.count-aria', { player: label(player), category: categoryLabel(category.name) })}
                         value={data.counts[player.id]?.[category.name] ?? 0}
                         onkeydown={commitOnEnter}
                         onchange={(event) =>
@@ -188,13 +198,15 @@
                             Number((event.currentTarget as HTMLInputElement).value),
                           )}
                       />
-                      <button
-                        type="button"
-                        class="note-btn"
-                        class:filled={!!note}
-                        aria-label={t('score.note-aria', { player: label(player), category: category.name })}
-                        onclick={() => openNote(player.id, cell, `${label(player)} · ${category.name}`)}
-                      >✎</button>
+                      {#if showNotes || note}
+                        <button
+                          type="button"
+                          class="note-btn"
+                          class:filled={!!note}
+                          aria-label={t('score.note-aria', { player: label(player), category: categoryLabel(category.name) })}
+                          onclick={() => openNote(player.id, cell, `${label(player)} · ${categoryLabel(category.name)}`)}
+                        >✎</button>
+                      {/if}
                     </div>
                     {#if note}<small class="cell-note">{note}</small>{/if}
                   </td>
@@ -218,7 +230,7 @@
     {/if}
   {:else if data.mode === 'rounds'}
     <div class="table-wrap">
-      <table>
+      <table class="sheet rounds" style="--players: {data.roundCount + 1}">
         <thead>
           <tr>
             <th scope="col">{t('score.player')}</th>
@@ -232,7 +244,7 @@
           {#each data.players as player (player.id)}
             <tr>
               <th scope="row">
-                <span class="dot" style={seatVars(player.color)}>{label(player).slice(0, 2).toUpperCase()}</span>
+                <span class="dot" style={seatVars(player.color)}>{initials(player)}</span>
                 {label(player)}
               </th>
               {#each Array(data.roundCount) as _, round (round)}
@@ -248,13 +260,15 @@
                       onchange={(event) =>
                         instance.setRound(player.id, round, Number((event.currentTarget as HTMLInputElement).value))}
                     />
-                    <button
-                      type="button"
-                      class="note-btn"
-                      class:filled={!!note}
-                      aria-label={t('score.note-round-aria', { player: label(player), round: round + 1 })}
-                      onclick={() => openNote(player.id, cell, t('score.round-label', { player: label(player), round: round + 1 }))}
-                    >✎</button>
+                    {#if showNotes || note}
+                      <button
+                        type="button"
+                        class="note-btn"
+                        class:filled={!!note}
+                        aria-label={t('score.note-round-aria', { player: label(player), round: round + 1 })}
+                        onclick={() => openNote(player.id, cell, t('score.round-label', { player: label(player), round: round + 1 }))}
+                      >✎</button>
+                    {/if}
                   </div>
                   {#if note}<small class="cell-note">{note}</small>{/if}
                 </td>
@@ -274,7 +288,7 @@
       {#each data.players as player (player.id)}
         <li class:leader={rankOf(player.id) === 1 && data.players.length > 1}>
           <div class="who">
-            <span class="dot" style={seatVars(player.color)}>{label(player).slice(0, 2).toUpperCase()}</span>
+            <span class="dot" style={seatVars(player.color)}>{initials(player)}</span>
             <span class="name">{label(player)}</span>
             <span class="ledger-total">{shownTotal(player.id)}</span>
           </div>
@@ -304,7 +318,7 @@
       {#each data.players as player (player.id)}
         <li class:leader={rankOf(player.id) === 1 && data.players.length > 1}>
           <div class="who">
-            <span class="dot" style={seatVars(player.color)}>{label(player).slice(0, 2).toUpperCase()}</span>
+            <span class="dot" style={seatVars(player.color)}>{initials(player)}</span>
             <span class="name">{label(player)}</span>
             {#if data.players.length > 1}
               <span class="rank">#{rankOf(player.id)}</span>
@@ -334,13 +348,15 @@
 
   <div class="row">
     <button type="button" onclick={() => (adding = true)}>{t('score.add-player')}</button>
-    <button type="button" onclick={() => instance.syncPlayers()}>{t('score.use-players')}</button>
-  </div>
-  <div class="row">
-    <button type="button" class="band" onclick={copySheet}>{t('score.copy-sheet')}</button>
+    {#if data.mode === 'categories' || data.mode === 'rounds'}
+      <button type="button" class="notes-toggle" aria-pressed={showNotes} onclick={() => (showNotes = !showNotes)}>
+        ✎ {t('score.note')}
+      </button>
+    {/if}
   </div>
 
-  {#if data.players.length > 1}
+  <!-- A ranking of all-equal starting scores says nothing, so it waits for points. -->
+  {#if data.players.length > 1 && (data.mode === 'categories' || data.mode === 'rounds') && standings.some((row) => row.total !== standings[0].total)}
     <ol class="board" class:hidden={hiddenNow}>
       {#each standings as row (row.id)}
         <li>
@@ -352,8 +368,12 @@
     </ol>
   {/if}
 
-  <details class="danger-zone">
-    <summary>{t('score.clear-scores')}</summary>
+  <details class="more-actions">
+    <summary>{t('nav.more')}</summary>
+    <div class="row">
+      <button type="button" onclick={() => instance.syncPlayers()}>{t('score.use-players')}</button>
+      <button type="button" class="band" onclick={copySheet}>{t('score.copy-sheet')}</button>
+    </div>
     <p>{t('score.clear-body', { start: data.start })}</p>
     <button type="button" class="danger" onclick={() => instance.clearAll()}>{t('score.clear-all')}</button>
   </details>
@@ -528,6 +548,16 @@
 
 
 
+  .modes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+  }
+  .modes button {
+    flex: 1 1 auto;
+    padding: 0 var(--space-2);
+    font-size: var(--text-xs);
+  }
   .head {
     display: flex;
     justify-content: space-between;
@@ -641,7 +671,7 @@
     color: var(--accent);
     font-size: clamp(2.5rem, 10vw, 3.5rem);
     font-weight: 800;
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: lining-nums tabular-nums;
     line-height: 1;
     cursor: pointer;
   }
@@ -666,17 +696,44 @@
 
   .table-wrap {
     border-radius: var(--radius);
+    overflow-x: auto;
   }
-  .table-wrap table {
+  /* The label column stays put and each score column keeps a thumb's width, so a big
+     table scrolls sideways instead of crushing its inputs. */
+  .sheet {
     table-layout: fixed;
+    min-width: calc(7rem + var(--players) * 4.25rem);
   }
-
-
-
+  .sheet th,
+  .sheet td {
+    padding-inline: 3px;
+  }
+  .sheet thead th:first-child {
+    width: 7rem;
+  }
+  .sheet thead th {
+    text-align: center;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+  .sheet th:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: var(--paper);
+    text-align: left;
+  }
+  .col-name {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
   tbody th {
     text-align: left;
     font-size: var(--text-sm);
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
+    hyphens: auto;
   }
   tbody th small {
     display: block;
@@ -685,37 +742,50 @@
   }
   .cell {
     display: flex;
+    flex-direction: column;
     align-items: center;
-    gap: var(--space-1);
+    gap: 2px;
   }
   td input {
     border: 0;
     width: 100%;
-    max-width: 4.2rem;
     min-width: 0;
-    min-height: 44px;
+    min-height: 48px;
+    padding: 0;
     border-radius: var(--radius);
-    font-family: var(--font-display);
-    font-size: var(--text-lg);
-    font-weight: 700;
     background: var(--surface);
     color: var(--text);
     text-align: center;
-    font: inherit;
-    font-variant-numeric: tabular-nums;
+    font-family: var(--font-num);
+    font-size: var(--text-lg);
+    font-weight: 700;
+    font-variant-numeric: lining-nums tabular-nums;
+    appearance: textfield;
+    -moz-appearance: textfield;
+  }
+  td input::-webkit-inner-spin-button {
+    appearance: none;
   }
   .note-btn {
-    min-width: 32px;
+    width: 100%;
     min-height: 32px;
     border-radius: var(--radius-sm);
     background: transparent;
     color: var(--text-dim);
     cursor: pointer;
-    font-size: var(--text-xs);
+    font-size: var(--text-sm);
   }
   .note-btn.filled {
     background: var(--accent-soft);
     color: var(--text);
+  }
+  .notes-toggle {
+    flex: 0 0 auto;
+    padding: 0 var(--space-4);
+    font-size: var(--text-sm);
+  }
+  .notes-toggle[aria-pressed='true'] {
+    --cutout-fill: var(--accent-soft);
   }
   .cell-note {
     display: block;
@@ -726,10 +796,13 @@
     line-height: 1.2;
   }
   td.total {
+    text-align: center;
+    font-size: var(--text-xl);
     font-weight: 800;
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: lining-nums tabular-nums;
   }
   .totals-row th {
+    text-align: left;
     font-weight: 700;
   }
   .ledger {
@@ -752,7 +825,7 @@
     margin-left: auto;
     font-size: var(--text-xl);
     font-weight: 800;
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: lining-nums tabular-nums;
   }
   .entries {
     list-style: none;
@@ -773,7 +846,7 @@
   .entries .amount {
     margin-left: auto;
     font-weight: 700;
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: lining-nums tabular-nums;
   }
   .entries button {
     min-width: 32px;
@@ -800,18 +873,24 @@
     gap: var(--space-1);
     color: var(--text-dim);
   }
+  /* Numbers read in play get the plain zero. */
+  .total,
+  .total-button,
+  .ledger-total {
+    font-family: var(--font-num);
+  }
   .board li {
     display: flex;
     gap: var(--space-2);
     align-items: center;
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: lining-nums tabular-nums;
   }
   .board .total {
     margin-left: auto;
     color: var(--text);
     font-weight: 700;
   }
-  .danger-zone summary {
+  .more-actions summary {
     min-height: 44px;
     display: flex;
     align-items: center;

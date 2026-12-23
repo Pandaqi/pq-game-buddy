@@ -192,7 +192,7 @@
     gap: var(--space-2);
   }
   .series .tally {
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: lining-nums tabular-nums;
     font-weight: 600;
   }
   .series .field {
@@ -211,7 +211,7 @@
   .tally {
     margin: 0;
     color: var(--text-dim);
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: lining-nums tabular-nums;
   }
   .options {
     display: grid;
@@ -229,7 +229,7 @@
   }
   .field strong {
     color: var(--text);
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: lining-nums tabular-nums;
   }
   .warn {
     margin: 0;
@@ -244,7 +244,7 @@
     padding: var(--space-2) var(--space-3);
     border-radius: var(--radius);
     background: var(--surface);
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: lining-nums tabular-nums;
   }
   .won {
     color: var(--success);

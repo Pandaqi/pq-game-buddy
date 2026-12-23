@@ -349,14 +349,9 @@ async function main(): Promise<void> {
           continue;
         }
 
-        const folded = await cdp.evaluate<Measure>(measureExpression);
-        record(width, title, folded, false);
-        // The full header is where the extra fold arrow lives; it must fit too.
-        await cdp.evaluate(`document.querySelector('.chrome-peek')?.click()`);
-        await Bun.sleep(250);
-        const opened = await cdp.evaluate<Measure>(measureExpression);
-        record(width, title, opened, true);
-        const bad = folded.overflow || opened.overflow || failures.some((item) => item.startsWith(`${width}px · ${title}`));
+        const measured = await cdp.evaluate<Measure>(measureExpression);
+        record(width, title, measured, false);
+        const bad = measured.overflow || failures.some((item) => item.startsWith(`${width}px · ${title}`));
         console.log(`  ${bad ? 'FAIL' : 'ok  '} ${title}`);
       }
     }

@@ -204,7 +204,7 @@
     <div class="empty">
       <p class="title">{t('log.no-games-title')}</p>
       <p class="dim">{t('log.no-games-hint')}</p>
-      <a class="primary link" href="#/">{t('log.pick-tool')}</a>
+      <a class="cutout primary link" href="#/">{t('log.pick-tool')}</a>
     </div>
   {/if}
 </div>
@@ -325,7 +325,7 @@
   .stat .value {
     font-size: var(--text-2xl);
     font-weight: 800;
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: lining-nums tabular-nums;
     color: var(--accent);
   }
   .stat .small-value {
@@ -375,12 +375,12 @@
   .record {
     grid-area: record;
     color: var(--text-dim);
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: lining-nums tabular-nums;
   }
   .rate {
     grid-area: rate;
     font-weight: 800;
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: lining-nums tabular-nums;
   }
   .bar {
     grid-area: bar;

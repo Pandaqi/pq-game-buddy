@@ -138,15 +138,17 @@
         {:else}
           <p class="hint">{t('reveal.no-roles')}</p>
         {/if}
-        <button
-          type="button"
-          class="wide"
-          onclick={() => {
-            instance.deal();
-            passing = true;
-          }}
-        >{t('reveal.deal')}</button>
-        <button type="button" class="band" onclick={openRoles}>{t('reveal.edit-roles')}</button>
+        {#if data.roles.length}
+          <button
+            type="button"
+            class="wide primary"
+            onclick={() => {
+              instance.deal();
+              passing = true;
+            }}
+          >{t('reveal.deal')}</button>
+        {/if}
+        <button type="button" class="band" class:primary={!data.roles.length} onclick={openRoles}>{t('reveal.edit-roles')}</button>
       </div>
     {:else if data.allRevealed}
       <div class="panel">
@@ -521,7 +523,7 @@
   .tally .count {
     text-align: right;
     font-weight: 700;
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: lining-nums tabular-nums;
   }
   .options {
     display: grid;

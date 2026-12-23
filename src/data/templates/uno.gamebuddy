@@ -21,7 +21,7 @@ src: uno-turn
 
 [rules]
 Match the top card by colour or number, and empty your hand first.
-- Play one card, then draw if you cannot
+- Play one card, or draw one if you cannot
 - Skip, reverse and draw cards do what they say
 - Call a colour when you play a wild card
 - The first player with no cards left wins the round

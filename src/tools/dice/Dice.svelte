@@ -319,7 +319,7 @@
     margin: 0;
     font-size: clamp(4.5rem, 26vw, 8rem);
     font-weight: 800;
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: lining-nums tabular-nums;
     line-height: 0.9;
     color: var(--accent);
     text-shadow: 0 5px 0 var(--accent-soft);
@@ -471,7 +471,7 @@
   }
   .lab-count span {
     font-weight: 700;
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: lining-nums tabular-nums;
   }
   .lab-roll .roll {
     flex: 1;
@@ -568,7 +568,7 @@
     padding: var(--space-2) var(--space-4);
     border-radius: var(--radius-pill);
     background: var(--surface-2);
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: lining-nums tabular-nums;
   }
   .nota {
     font-family: var(--font-mono);

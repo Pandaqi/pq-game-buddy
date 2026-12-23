@@ -24,7 +24,7 @@ src: gloomhaven-turn
 A scenario is a series of rounds. Everyone picks two cards, then acts in initiative order.
 - Track hit points with the lives tool
 - Gold and experience go in the ledger as they are earned
-- A short rest or long rest costs a turn
+- A long rest takes your turn, a short rest does not
 - Complete the scenario goal to win
 
 [tool lives]

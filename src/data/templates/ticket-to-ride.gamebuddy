@@ -17,7 +17,7 @@ src: ticket-to-ride-turn
 [setup]
 - Give every player 45 trains and a matching score marker
 - Deal three destination tickets and keep at least two
-- Shuffle the train deck and deal five cards to each player
+- Shuffle the train deck and deal four cards to each player
 - Lay out the five face-up cards
 
 [rules]

@@ -14,7 +14,7 @@
   --font-body: 'Raleway', ui-sans-serif, system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial,
     var(--font-cjk), sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  --font-num: var(--font-display);
+  --font-num: 'Buddy Zero', var(--font-display);
   /* Older views ask for --font; it is the body face. */
   --font: var(--font-body);
 

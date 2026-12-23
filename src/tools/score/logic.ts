@@ -315,6 +315,13 @@ export function evaluateFormula(expression: string, scope: Record<string, number
   return { ok: true, value: Math.round(value * 100) / 100, message: '' };
 }
 
+/** Template keys like `longest-road` read as words; a name a person typed stays as typed. */
+export function categoryLabel(name: string): string {
+  if (!/^[a-z0-9]+([-_][a-z0-9]+)*$/.test(name)) return name;
+  const words = name.replace(/[-_]/g, ' ');
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
 /** Category names become formula-safe identifiers. */
 export function normaliseName(name: string): string {
   return name

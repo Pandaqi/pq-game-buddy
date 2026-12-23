@@ -9,6 +9,7 @@ import {
   standingsFor,
   totalFor,
   type ScoreState,
+  categoryLabel,
 } from '../src/tools/score/logic';
 
 function state(overrides: Partial<ScoreState> = {}): ScoreState {
@@ -140,5 +141,14 @@ describe('ledger mode', () => {
     expect(totalFor(sheet, 'a')).toBe(104);
     expect(csvSheet(sheet).split('\n')[1]).toContain('Tickets made +12, Tickets missed -8');
     expect(standingsFor(state({ mode: 'ledger', ledger: entries, start: 100 })).length).toBe(2);
+  });
+});
+
+describe('category labels', () => {
+  test('template keys read as words and typed names are left alone', () => {
+    expect(categoryLabel('longest-road')).toBe('Longest road');
+    expect(categoryLabel('cities')).toBe('Cities');
+    expect(categoryLabel('Blue cards')).toBe('Blue cards');
+    expect(categoryLabel('Ω-bonus')).toBe('Ω-bonus');
   });
 });

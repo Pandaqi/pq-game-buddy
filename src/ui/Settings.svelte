@@ -16,6 +16,7 @@
   import { parseTheme } from '../core/theme';
   import { AUTHOR, REPO_URL, SITE_URL } from '../core/about';
   import { VERSION } from '../core/version.generated';
+  import Fold from '../core/ui/Fold.svelte';
   import Sheet from '../core/ui/Sheet.svelte';
 
   let resetOpen = $state(false);
@@ -146,81 +147,26 @@
   </section>
 
   <section>
-    <h2>{t('settings.theme-file')}</h2>
-    <p class="dim small">{t('settings.theme-file-hint')}</p>
-    {#if activeTheme.name}
-      <p class="dim small">{t('settings.theme-active', { name: activeTheme.name })}</p>
-    {/if}
-    <label class="field">
-      <span>{t('settings.theme-paste')}</span>
-      <textarea rows="6" bind:value={themeDraft} spellcheck="false" placeholder="name: Lantern night&#10;paper: #fdf6e3&#10;ink: #2b2118"></textarea>
+    <h2>{t('settings.sound')}</h2>
+    <label class="check">
+      <input type="checkbox" checked={settings.values.muted} onchange={(event) => settings.set('muted', (event.currentTarget as HTMLInputElement).checked)} />
+      <span>{t('settings.mute')}</span>
     </label>
-    <label class="field">
-      <span>{t('settings.theme-choose')}</span>
-      <input type="file" accept=".gamebuddy-theme,.txt,text/plain" onchange={loadThemeFile} />
+    <label class="range">
+      <span>{t('settings.volume')}</span>
+      <input
+        type="range"
+        min="0"
+        max="100"
+        value={Math.round(settings.values.volume * 100)}
+        oninput={(event) => settings.set('volume', Number((event.currentTarget as HTMLInputElement).value) / 100)}
+      />
+      <output>{Math.round(settings.values.volume * 100)}%</output>
     </label>
-    {#if themeName}
-      <p class="dim small">{themeName}</p>
-    {/if}
-    {#if themeDiags.length}
-      <ul class="diags">
-        {#each themeDiags as item, index (index)}
-          <li class:error={item.severity === 'error'}>
-            <span class="line">{t('settings.line', { line: item.line })}</span>
-            <span>{item.message}</span>
-          </li>
-        {/each}
-      </ul>
-    {/if}
-    <div class="row">
-      <button type="button" class="wide" onclick={useTheme} disabled={!themeDraft.trim()}>{t('settings.theme-use')}</button>
-      {#if settings.values.themeText}
-        <button type="button" class="wide" onclick={removeTheme}>{t('settings.theme-remove')}</button>
-      {/if}
-    </div>
-  </section>
-
-  <section>
-    <h2>{t('settings.tools-title')}</h2>
-    <p class="dim small">{t('settings.tools-hint')}</p>
-    <label class="field">
-      <span>{t('settings.tools-choose')}</span>
-      <input type="file" accept=".gamebuddy-tool,.js,text/plain" multiple onchange={loadToolFile} />
+    <label class="check">
+      <input type="checkbox" checked={settings.values.haptics} onchange={(event) => settings.set('haptics', (event.currentTarget as HTMLInputElement).checked)} />
+      <span>{t('settings.haptics')}</span>
     </label>
-    {#if toolDiags.length}
-      <ul class="diags">
-        {#each toolDiags as item, index (index)}
-          <li class:error={item.severity === 'error'}>
-            <span class="line">{t('settings.line', { line: item.line })}</span>
-            <span>{item.message}</span>
-          </li>
-        {/each}
-      </ul>
-    {/if}
-    {#if toolFiles.length === 0}
-      <p class="dim small">{t('settings.tools-empty')}</p>
-    {:else}
-      <ul class="tools">
-        {#each toolFiles as item (item.id)}
-          <li>
-            <span class="tool-name">
-              <strong>{item.name}</strong>
-              <span class="dim small">
-                {item.id} ·
-                {item.blocks.length === 1
-                  ? t('toolfile.blocks-one')
-                  : t('toolfile.blocks-many', { count: item.blocks.length })}
-              </span>
-            </span>
-            <span class="row">
-              <button type="button" class="wide" onclick={() => saveToolFile(item.id)}>{t('settings.tools-export')}</button>
-              <button type="button" class="wide" onclick={() => copyToolLink(item.id)}>{t('settings.tools-link')}</button>
-              <button type="button" class="wide" onclick={() => removeTool(item.id, item.name)}>{t('settings.tools-remove')}</button>
-            </span>
-          </li>
-        {/each}
-      </ul>
-    {/if}
   </section>
 
   <section>
@@ -263,29 +209,6 @@
   </section>
 
   <section>
-    <h2>{t('settings.sound')}</h2>
-    <label class="check">
-      <input type="checkbox" checked={settings.values.muted} onchange={(event) => settings.set('muted', (event.currentTarget as HTMLInputElement).checked)} />
-      <span>{t('settings.mute')}</span>
-    </label>
-    <label class="range">
-      <span>{t('settings.volume')}</span>
-      <input
-        type="range"
-        min="0"
-        max="100"
-        value={Math.round(settings.values.volume * 100)}
-        oninput={(event) => settings.set('volume', Number((event.currentTarget as HTMLInputElement).value) / 100)}
-      />
-      <output>{Math.round(settings.values.volume * 100)}%</output>
-    </label>
-    <label class="check">
-      <input type="checkbox" checked={settings.values.haptics} onchange={(event) => settings.set('haptics', (event.currentTarget as HTMLInputElement).checked)} />
-      <span>{t('settings.haptics')}</span>
-    </label>
-  </section>
-
-  <section>
     <h2>{t('settings.saving')}</h2>
     <p class="dim">{storageText}</p>
     <p class="dim small">{t('settings.saving-hint')}</p>
@@ -296,6 +219,82 @@
     <button type="button" class="danger" onclick={() => (resetOpen = true)}>{t('settings.reset')}</button>
     <p class="dim small">{t('settings.reset-hint')}</p>
   </section>
+
+  <Fold title={t('settings.theme-file')}>
+    <p class="dim small">{t('settings.theme-file-hint')}</p>
+    {#if activeTheme.name}
+      <p class="dim small">{t('settings.theme-active', { name: activeTheme.name })}</p>
+    {/if}
+    <label class="field">
+      <span>{t('settings.theme-paste')}</span>
+      <textarea rows="6" bind:value={themeDraft} spellcheck="false" placeholder="name: Lantern night&#10;paper: #fdf6e3&#10;ink: #2b2118"></textarea>
+    </label>
+    <label class="field">
+      <span>{t('settings.theme-choose')}</span>
+      <input type="file" accept=".gamebuddy-theme,.txt,text/plain" onchange={loadThemeFile} />
+    </label>
+    {#if themeName}
+      <p class="dim small">{themeName}</p>
+    {/if}
+    {#if themeDiags.length}
+      <ul class="diags">
+        {#each themeDiags as item, index (index)}
+          <li class:error={item.severity === 'error'}>
+            <span class="line">{t('settings.line', { line: item.line })}</span>
+            <span>{item.message}</span>
+          </li>
+        {/each}
+      </ul>
+    {/if}
+    <div class="row">
+      <button type="button" class="wide" onclick={useTheme} disabled={!themeDraft.trim()}>{t('settings.theme-use')}</button>
+      {#if settings.values.themeText}
+        <button type="button" class="wide" onclick={removeTheme}>{t('settings.theme-remove')}</button>
+      {/if}
+    </div>
+  </Fold>
+
+  <Fold title={t('settings.tools-title')}>
+    <p class="dim small">{t('settings.tools-hint')}</p>
+    <label class="field">
+      <span>{t('settings.tools-choose')}</span>
+      <input type="file" accept=".gamebuddy-tool,.js,text/plain" multiple onchange={loadToolFile} />
+    </label>
+    {#if toolDiags.length}
+      <ul class="diags">
+        {#each toolDiags as item, index (index)}
+          <li class:error={item.severity === 'error'}>
+            <span class="line">{t('settings.line', { line: item.line })}</span>
+            <span>{item.message}</span>
+          </li>
+        {/each}
+      </ul>
+    {/if}
+    {#if toolFiles.length === 0}
+      <p class="dim small">{t('settings.tools-empty')}</p>
+    {:else}
+      <ul class="tools">
+        {#each toolFiles as item (item.id)}
+          <li>
+            <span class="tool-name">
+              <strong>{item.name}</strong>
+              <span class="dim small">
+                {item.id} ·
+                {item.blocks.length === 1
+                  ? t('toolfile.blocks-one')
+                  : t('toolfile.blocks-many', { count: item.blocks.length })}
+              </span>
+            </span>
+            <span class="row">
+              <button type="button" class="wide" onclick={() => saveToolFile(item.id)}>{t('settings.tools-export')}</button>
+              <button type="button" class="wide" onclick={() => copyToolLink(item.id)}>{t('settings.tools-link')}</button>
+              <button type="button" class="wide" onclick={() => removeTool(item.id, item.name)}>{t('settings.tools-remove')}</button>
+            </span>
+          </li>
+        {/each}
+      </ul>
+    {/if}
+  </Fold>
 
   <section>
     <h2>{t('settings.about')}</h2>

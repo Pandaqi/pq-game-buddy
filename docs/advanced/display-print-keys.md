@@ -8,10 +8,10 @@ If you have a TV, a projector or a spare tablet, put the score on it.
 
 1. Open the game on the device you will control.
 2. Open **Game menu**, then **Open display view**.
-3. A second tab opens with the large readout and nothing else.
+3. A second tab opens. Scores show as a large leaderboard. Other tools show their normal screen, a little larger.
 4. Move that tab to the TV and make it full screen.
 
-The display tab cannot change the game. It has a link back to the controls and no score controls of its own. It follows the controller tab, so nobody can change the score from the sofa.
+The score leaderboard cannot change the game. It has a link back to the controls. It follows the controller tab, so nobody can change the score from the sofa.
 
 The two tabs talk through the browser itself, so it also works in the single offline file as long as the browser allows storage for local pages. It does not work across two devices, because there is no server to connect them.
 

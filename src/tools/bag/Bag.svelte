@@ -229,7 +229,7 @@
   .num {
     font-size: var(--text-xl);
     font-weight: 800;
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: lining-nums tabular-nums;
   }
   .label {
     font-size: var(--text-xs);
@@ -337,7 +337,7 @@
   }
   .n {
     font-weight: 800;
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: lining-nums tabular-nums;
     margin-left: auto;
   }
   .steppers {

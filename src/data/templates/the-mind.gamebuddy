@@ -22,7 +22,7 @@ src: the-mind-level
 
 [rules]
 Everyone holds numbered cards. Play them in ascending order without speaking.
-- Any card played out of order costs a life
+- A card played out of order costs a life, and all lower cards are discarded
 - Clear the level and deal one more card per player
 - A throwing star lets the table discard the lowest card
 - Lose all lives and the run ends; track them here

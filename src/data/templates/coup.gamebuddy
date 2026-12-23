@@ -21,7 +21,7 @@ src: coup-turn
 
 [rules]
 Bluff your way to being the last player with influence.
-- Coins buy actions: income, foreign aid, coup and character powers
+- Coins buy actions: income, foreign aid, coup and character powers. At 10 coins you must coup
 - Roles act or block: Duke takes 3 coins and blocks aid, Assassin pays 3 to kill, Captain steals 2 and blocks steals, Ambassador swaps and blocks steals, Contessa blocks assassination
 - Anyone may challenge a claim; the loser loses an influence
 - Track coins as ledger entries and influences with the lives tool

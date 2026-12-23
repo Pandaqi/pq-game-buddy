@@ -18,7 +18,7 @@ src: scrabble-turn
 - Put every tile in the bag and mix them
 - Each player draws seven tiles
 - Place the board between you and agree on the dictionary
-- The player who can form a word from their tiles starts
+- Draw one tile each to decide who starts, closest to A goes first
 
 [rules]
 Build words across the board; every letter has a value and premium squares multiply it.

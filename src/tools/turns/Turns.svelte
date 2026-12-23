@@ -264,7 +264,7 @@
     margin: var(--space-3) 0 0;
     font-size: clamp(2.2rem, 14vw, 3.6rem);
     font-weight: 800;
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: lining-nums tabular-nums;
     line-height: 1;
   }
   .clock.low {
@@ -378,7 +378,7 @@
     font-family: var(--font-num);
     font-size: var(--text-lg);
     font-weight: 800;
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: lining-nums tabular-nums;
   }
   .segment {
     display: flex;
